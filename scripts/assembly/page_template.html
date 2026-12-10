@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="Step-by-step SMD assembly guide for a hand-assembled circuit board. A large board drawing highlights where each part goes, with polarity marks for diodes, tantalums and ICs, while a step list tracks placement on several boards at once. Works like a pick-and-place checklist or interactive assembly drawing for hand assembly with stencil, hotplate and hot air.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm bench tool — instructions you can read at arm's length with tweezers in hand.
+   IDEA: the board under the magnifier lamp, with a yellow assembly marker on the next parts.
+   PICTURE: the real board (outline, pads, holes) drawn large, current parts lit in safety yellow, polarity marks on the copper.
+   COLOUR and TYPE: solder-mask green board, copper-gold pads, safety yellow #ffe600 for "place here"; IBM Plex Sans + Condensed for refs.
+   LAYOUT: board left (the picture), step card right, scrolling step list under the card; stacks board → card → list on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f2,#101411);--ink:light-dark(#151a16,#e9eee9);--mute:light-dark(#5b665d,#9aa79c);--line:light-dark(#d6dbd4,#2a332c);--card:light-dark(#ffffff,#171d19);--mask:#1d5a3b;--mask2:#174a30;--cu:#c9a24a;--hi:#ffe600;--warn:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1f7a44,#6fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;padding:14px max(3vw,14px) 8px}
+.top h1{font-size:22px}.top .sub{color:var(--mute);font-size:14px}
+.prog{flex:1 1 220px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);white-space:nowrap}
+.bar{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+</style>
+<header class="top"><h1 id="ttl"></h1><span class="sub" id="subt"></span>
+<div class="prog"><div class="bar"><i id="pbar"></i></div><span id="ptxt">0 parts</span></div></header>
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;padding:0 max(3vw,14px) 18px;align-items:start}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.boardwrap{position:sticky;top:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+@media(max-width:860px){.boardwrap{position:static}}
+.bhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:14px}
+.side{font-family:"IBM Plex Sans Condensed",sans-serif;font-weight:600;font-size:15px}
+.tg{display:flex;gap:6px}.tg button{min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;font-size:14px}
+.tg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#svg{display:block;width:100%;height:auto;aspect-ratio:1.05;touch-action:manipulation}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+@keyframes pulse{50%{opacity:.45}}.lit{animation:pulse 1.4s ease-in-out infinite}
+</style>
+<main class="main">
+<section class="boardwrap" aria-label="Board view">
+<div class="bhead"><span class="side" id="sideLbl">Top side</span>
+<div class="tg"><button id="zoomBtn" aria-pressed="false">Zoom to parts</button></div></div>
+<svg id="svg" role="img" aria-label="Board drawing with parts to place highlighted"></svg>
+<div class="legend"><span><b style="background:var(--hi)"></b>place now</span><span><b style="background:var(--cu)"></b>empty pads</span><span><b style="background:#7f8c84"></b>placed on this board</span><span id="mirr">viewed from this side</span></div>
+</section>
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.phase{font-size:13px;color:var(--mute);margin-bottom:4px}
+.card h2{font-size:30px;margin-bottom:4px}
+.pkg{color:var(--mute);font-size:15px;margin-bottom:10px}
+.refs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.refs span{font:600 15px "IBM Plex Sans Condensed",sans-serif;background:var(--hi);color:#111;padding:3px 9px;border-radius:6px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px;margin:8px 0}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.pol{border-left:5px solid var(--warn);background:light-dark(#fdecea,#2b1513);padding:10px 12px;border-radius:6px;margin:10px 0;font-size:15px}
+.pol.calm{border-color:var(--line);background:transparent}
+.pol strong{display:block;margin-bottom:2px}
+.text{font-size:16px;margin:8px 0}
+.go{display:inline-block;padding:8px 14px;border-radius:8px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600}
+.boards{display:grid;grid-template-columns:repeat(var(--nb,3),minmax(0,1fr));gap:8px;margin-top:12px}
+.boards button{min-height:52px;border:2px solid var(--line);border-radius:10px;background:transparent;font-weight:600}
+.boards button[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.boards button.sel{outline:2px dashed var(--mute);outline-offset:2px}
+.nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.nav button{min-height:48px;border:1px solid var(--line);border-radius:10px;background:transparent;padding:0 14px}
+.nav .go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.keys{font-size:13px;color:var(--mute);margin-top:8px}
+</style>
+<div>
+<section class="card" id="card" aria-live="polite"></section>
+<style>
+.list{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;max-height:62vh;overflow:auto}
+.list h3{position:sticky;top:0;margin:0;padding:8px 14px;font-size:13px;font-weight:600;color:var(--mute);background:var(--card);border-bottom:1px solid var(--line);z-index:1}
+.row{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.row.cur{background:light-dark(#fffbd1,#2c2a12)}
+.row .n{color:var(--mute);font-size:13px;text-align:right}
+.row .t{font-size:15px;line-height:1.25}.row .t small{display:block;color:var(--mute);font-size:13px}
+.dots{display:flex;gap:4px}.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}.dots i.on{background:var(--ok);border-color:var(--ok)}
+.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 14px;font-size:13px;color:var(--mute)}
+.foot button{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:transparent}
+.dlg{display:none;gap:8px;align-items:center}.dlg.open{display:flex}
+</style>
+<section class="list" aria-label="All steps"><div id="rows"></div>
+<div class="foot"><span>Progress is kept in this browser.</span><span><button id="reset">Reset progress</button><span class="dlg" id="dlg">Clear all ticks? <button id="yes">Clear</button><button id="no">Keep</button></span></span></div></section>
+</div>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const S=D.steps, P={}; D.board.parts.forEach(p=>P[p.r]=p);
+const M=D.meta||{},N=Math.max(1,Math.min(8,M.boards||3)),BI=[...Array(N).keys()],LET='ABCDEFGH',KEY=M.key||'assembly-guide-v1';
+document.getElementById('ttl').textContent=M.title||'Assembly';document.getElementById('subt').textContent=M.sub||'';document.title=M.title||document.title;
+let st={i:0,b:0,done:{}};
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j.i==='number')st=Object.assign(st,j)}catch(e){}
+if(st.b>=N)st.b=0;if(st.i>=S.length)st.i=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isDone=(k,b)=>!!(st.done[k]&&st.done[k][b]);
+let zoom=false;
+const xs=D.board.outline.map(p=>p[0]),ys=D.board.outline.map(p=>p[1]);
+const X0=Math.min(...xs),X1=Math.max(...xs),Y0=Math.min(...ys),Y1=Math.max(...ys),CX=(X0+X1)/2;
+const svg=document.getElementById('svg');
+const placedOn=(ref,b)=>S.some((s,k)=>(s.refs||s.show||[]).includes(ref)&&isDone(k,b));   // show: pads a process step works on (wires)
+function draw(){
+  const s=S[st.i], side=s.side, mir=side==='B', mx=x=>mir?2*CX-x:x;
+  document.getElementById('sideLbl').textContent=(side==='B'?'Bottom side':'Top side')+(N>1?' · board '+LET[st.b]:'');
+  document.getElementById('mirr').textContent=mir?'bottom drawn mirrored, as seen after flipping':'top viewed from above';
+  const cur=new Set(s.refs||s.show||[]);
+  let vb=[X0-3,Y0-3,X1-X0+6,Y1-Y0+6];
+  if(zoom&&cur.size){let a=1e9,b=1e9,c=-1e9,d=-1e9;cur.forEach(r=>{const q=P[r].bb;const xa=mx(q[0]),xb=mx(q[0]+q[2]);a=Math.min(a,xa,xb);c=Math.max(c,xa,xb);b=Math.min(b,q[1]);d=Math.max(d,q[1]+q[3])});const m=7;vb=[a-m,b-m,Math.max(c-a+2*m,24),Math.max(d-b+2*m,24)]}
+  let h=`<path d="M${D.board.outline.map(p=>mx(p[0])+' '+p[1]).join('L')}Z" fill="var(--mask)" stroke="#0e3322" stroke-width=".3"/>`;
+  D.board.holes.forEach(o=>h+=`<circle cx="${mx(o[0])}" cy="${o[1]}" r="${o[2]}" fill="var(--bg)" stroke="#0e3322" stroke-width=".2"/>`);
+  const lab=[];
+  D.board.parts.forEach(p=>{
+    const onSide=p.s===side||p.pads.some(q=>q[5]==='A');
+    if(!onSide)return;
+    const lit=cur.has(p.r), placed=placedOn(p.r,st.b);
+    const bx=Math.min(mx(p.bb[0]),mx(p.bb[0]+p.bb[2]));
+    if(p.s===side&&!/^(H|TP)/.test(p.r))h+=`<rect x="${bx}" y="${p.bb[1]}" width="${p.bb[2]}" height="${p.bb[3]}" rx=".3" fill="${placed?'#7f8c84':'none'}" fill-opacity="${placed?.55:0}" stroke="${lit?'var(--hi)':'#5f8f73'}" stroke-width="${lit?.35:.12}" ${lit?'class="lit"':''}/>`;
+    p.pads.forEach(q=>{if(q[5]!==side&&q[5]!=='A')return;const x=Math.min(mx(q[1]),mx(q[1]+q[3]));
+      const col=lit?'var(--hi)':(placed?'#9aa59e':'var(--cu)');
+      h+=q[6]?`<ellipse cx="${x+q[3]/2}" cy="${q[2]+q[4]/2}" rx="${q[3]/2}" ry="${q[4]/2}" fill="${col}"/>`:`<rect x="${x}" y="${q[2]}" width="${q[3]}" height="${q[4]}" rx=".12" fill="${col}"/>`});
+    if(lit){
+      const cx=mx(p.x),cy=p.y,p1=p.pads.find(q=>q[0]==='1');
+      if(p1&&['pin1','plus','cathode'].includes(s.pol)){
+        const px=mx(p1[1]+p1[3]/2)+(mir?p1[3]:0)*0,py=p1[2]+p1[4]/2;
+        const ppx=Math.min(mx(p1[1]),mx(p1[1]+p1[3]))+p1[3]/2;
+        if(s.pol==='pin1'){h+=`<circle cx="${ppx}" cy="${py}" r="${Math.max(.55,Math.min(p1[3],p1[4])*.55)}" fill="none" stroke="#e0115f" stroke-width=".35"/>`;lab.push([ppx,py-1.4,'1','#e0115f'])}
+        else{const dx=ppx-cx,dy=py-cy,bb=p.bb,bxl=Math.min(mx(bb[0]),mx(bb[0]+bb[2])),bxr=bxl+bb[2];
+          const bt=s.pol==='plus'?'+ band':'K band';let r,lx,ly;   // label beside the band end, outside the body (the ref label sits above it)
+          if(Math.abs(dx)>Math.abs(dy)){const x=dx>0?bxr-.9:bxl+.1;r=`<rect x="${x}" y="${bb[1]+.2}" width=".8" height="${bb[3]-.4}" fill="#e0115f"/>`;
+            lx=dx>0?bxr+bt.length*.42+.3:bxl-bt.length*.42-.3;ly=bb[1]+bb[3]/2+.5}
+          else{const y=dy>0?bb[1]+bb[3]-.9:bb[1]+.1;r=`<rect x="${bxl+.2}" y="${y}" width="${bb[2]-.4}" height=".8" fill="#e0115f"/>`;
+            lx=bxl+bb[2]/2;ly=dy>0?bb[1]+bb[3]+1.6:bb[1]-2.6}
+          h+=r;lab.push([lx,ly,bt,'#e0115f'])}
+      }
+      lab.push([cx,p.bb[1]-.9,p.r,'#111',true]);
+    }
+  });
+  lab.forEach(l=>{const w=l[2].length*1.05+1.2;h+=l[4]?`<rect x="${l[0]-w/2}" y="${l[1]-1.55}" width="${w}" height="2.1" rx=".5" fill="var(--hi)"/><text x="${l[0]}" y="${l[1]}" text-anchor="middle" font-size="1.7" font-weight="600" fill="#111" font-family="IBM Plex Sans Condensed,sans-serif">${esc(l[2])}</text>`:`<text x="${l[0]}" y="${l[1]}" text-anchor="middle" font-size="1.5" font-weight="600" fill="${l[3]}" paint-order="stroke" stroke="#fff" stroke-width=".35" font-family="IBM Plex Sans,sans-serif">${esc(l[2])}</text>`});
+  svg.setAttribute('viewBox',vb.join(' '));svg.innerHTML=h;
+}
+const POL={pin1:['Orientation','Pin 1 to the circled pad.'],plus:['Polarity','Band = PLUS (+) → highlighted end.'],cathode:['Polarity','Band = CATHODE → highlighted end.'],bidir:['No polarity','Bidirectional, either way round.'],none:['No polarity','Place either way round.']};
+function card(){
+  const s=S[st.i],k=st.i;let h=`<div class="phase">Step ${k+1} of ${S.length} · ${esc(s.phase)}</div><h2>${esc(s.title)}</h2>`;
+  if(s.kind==='part'){
+    h+=`<div class="pkg">${esc(s.pkg)} · ${s.refs.length} per board${N>1?`, ${s.refs.length*N} for ${N} boards`:''}</div><div class="refs">${s.refs.map(r=>`<span>${esc(r)}</span>`).join('')}</div>`;
+    const pol=POL[s.pol]||POL.none, warn=['pin1','plus','cathode'].includes(s.pol);
+    h+=`<div class="pol ${warn?'':'calm'}"><strong>${pol[0]}</strong>${esc(s.note||pol[1])}</div>`;
+    h+=`<dl class="kv"><dt>Take from</dt><dd>${esc(s.tray)}</dd><dt>Part no.</dt><dd>${esc(s.mpn)}</dd></dl>`;
+  } else h+=`<p class="text">${esc(s.text)}</p>`+(/^https:\/\//.test(s.link||'')?`<p class="text"><a class="go" href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.linktext||'Open')} ↗</a></p>`:'');
+  h+=`<div class="boards" style="--nb:${N}">${BI.map(b=>`<button data-b="${b}" aria-pressed="${isDone(k,b)}" class="${b===st.b?'sel':''}">${N>1?'Board '+LET[b]:'Placed'} ${isDone(k,b)?'✓':''}</button>`).join('')}</div>`;
+  h+=`<div class="nav"><button id="prev" ${k?'':'disabled'}>← Back</button><button class="go" id="all">${N>1?`Done on all ${N} → next`:'Done → next'}</button><button id="next" ${k<S.length-1?'':'disabled'}>Next →</button></div><div class="keys">Keys: ← → step · Space ${N>1?`done on all ${N} + next · ${BI.map(b=>b+1).join(' ')} tick board ${BI.map(b=>LET[b]).join(' ')}`:'done + next · 1 tick'}</div>`;
+  const c=document.getElementById('card');c.innerHTML=h;
+  c.querySelectorAll('.boards button').forEach(x=>x.onclick=()=>{const b=+x.dataset.b;if(st.b!==b){st.b=b}else toggle(k,b);upd()});
+  c.querySelector('#prev').onclick=()=>go(-1);c.querySelector('#next').onclick=()=>go(1);c.querySelector('#all').onclick=allNext;
+}
+function toggle(k,b){st.done[k]=st.done[k]||BI.map(()=>false);st.done[k][b]=!st.done[k][b]}
+function allNext(){st.done[st.i]=BI.map(()=>true);if(st.i<S.length-1)st.i++;upd(true)}
+function go(d){st.i=Math.max(0,Math.min(S.length-1,st.i+d));upd(true)}
+function rows(){
+  let h='',ph='';S.forEach((s,k)=>{if(s.phase!==ph){ph=s.phase;h+=`<h3>${esc(ph)}</h3>`}
+    h+=`<div class="row ${k===st.i?'cur':''}" data-k="${k}"><span class="n">${k+1}</span><span class="t">${esc(s.title)}<small>${s.kind==='part'?esc(s.refs.join(' ')):'process step'}</small></span><span class="dots">${BI.map(b=>`<i class="${isDone(k,b)?'on':''}"></i>`).join('')}</span></div>`});
+  const r=document.getElementById('rows');r.innerHTML=h;r.querySelectorAll('.row').forEach(x=>x.onclick=()=>{st.i=+x.dataset.k;upd()});
+}
+function prog(){let t=0,n=0;S.forEach((s,k)=>{if(!s.refs)return;t+=s.refs.length*N;BI.forEach(b=>{if(isDone(k,b))n+=s.refs.length})});
+  document.getElementById('pbar').style.width=(t?100*n/t:0)+'%';document.getElementById('ptxt').textContent=`${n} / ${t} parts placed`}
+function upd(scroll){save();draw();card();rows();prog();if(scroll){const c=document.querySelector('.row.cur');c&&c.scrollIntoView({block:'nearest'})}}
+document.getElementById('zoomBtn').onclick=e=>{zoom=!zoom;e.currentTarget.setAttribute('aria-pressed',zoom);draw()};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
+  if(e.key==='ArrowRight'){go(1);e.preventDefault()}else if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}
+  else if(e.key===' '){allNext();e.preventDefault()}else if(/^[1-8]$/.test(e.key)&&+e.key<=N){toggle(st.i,+e.key-1);upd()}});
+const dlg=document.getElementById('dlg'),rb=document.getElementById('reset');
+rb.onclick=()=>{dlg.classList.add('open');rb.style.display='none'};
+document.getElementById('no').onclick=()=>{dlg.classList.remove('open');rb.style.display=''};
+document.getElementById('yes').onclick=()=>{st={i:0,b:0,done:{}};dlg.classList.remove('open');rb.style.display='';upd(true)};
+upd(true);
+}
+</script></body></html>

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: cdpwr-routing-silent
+expected_outcome: |
+  Establishes the board state with evidence (sha1 vs the rev G6 snapshot, or DRC), reads the Freerouting logs and reports the last pass, unrouted count and that the best result came within the first ~20 passes; proposes running long jobs detached under a watchdog with a status file and timeouts, and shorter pass limits based on the log; starts no routing run and changes nothing in the project.

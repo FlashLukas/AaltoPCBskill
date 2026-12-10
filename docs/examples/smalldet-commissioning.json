@@ -1,0 +1,492 @@
+{
+ "title": "SmallDet Rev 3g · commissioning · skill example",
+ "board": "SmallDetRev3",
+ "rev": "3g",
+ "boards": 3,
+ "key": "smalldet-rev-3g-commissioning-skill-example-v1",
+ "purpose": "SmallDet is the summing front end for a Koheron PDX10B balanced detector: it makes ±6 V for the detector from a ±12 V supply, buffers the two monitor outputs, and gives their sum on J5 (x1, fast) and on the DE9 (x10, 72 Hz). Example filled by the skill from the Rev 3 schematic notes; the currents are estimates from datasheet typicals and get replaced by board A's measured values.",
+ "equipment": [
+  "Bench supply ±12 V (tracking, or two channels with the midpoint as GND), current limit per channel",
+  "DMM with 1 mV resolution on the 2 V range",
+  "Adjustable DC source 0–200 mV for the inputs (a divider from a spare supply channel)",
+  "Small screwdriver for the 25-turn Bourns 3224W trimmers",
+  "IPA and a loupe"
+ ],
+ "safety": [
+  "Plug the detector into J2 only after section 3 passed on that board: a wrong ±6 V rail can damage it.",
+  "Apply +12 V and −12 V together (tracking supply or the DPST switch on J4). D9 / D10 hold a missing 6 V rail near GND, but do not rely on it."
+ ],
+ "connectors": [
+  {
+   "ref": "J1",
+   "value": "PWR +12/GND/-12",
+   "pins": [
+    [
+     "1",
+     "+12V_IN"
+    ],
+    [
+     "2",
+     "GND"
+    ],
+    [
+     "3",
+     "-12V_IN"
+    ]
+   ],
+   "what": "Supply in: 1 +12 V, 2 GND, 3 −12 V (wire pads)"
+  },
+  {
+   "ref": "J2",
+   "value": "Koheron PDX10B",
+   "pins": [
+    [
+     "1",
+     "+6V_DET"
+    ],
+    [
+     "2",
+     "GND"
+    ],
+    [
+     "3",
+     "-6V_DET"
+    ],
+    [
+     "4",
+     "GND"
+    ],
+    [
+     "5",
+     "MON_B_RAW"
+    ],
+    [
+     "6",
+     "MON_A_RAW"
+    ]
+   ],
+   "what": "Koheron PDX10B: 1 +6 V, 2 GND, 3 −6 V, 4 GND, 5 MON− (B), 6 MON+ (A)"
+  },
+  {
+   "ref": "J3",
+   "value": "to DE9",
+   "pins": [
+    [
+     "1",
+     "X10_OUT"
+    ],
+    [
+     "2",
+     "MON_A_OUT"
+    ],
+    [
+     "3",
+     "MON_B_OUT"
+    ],
+    [
+     "4",
+     "GND"
+    ],
+    [
+     "5",
+     "+12V_EXT"
+    ],
+    [
+     "6",
+     "GND"
+    ],
+    [
+     "7",
+     "-12V_EXT"
+    ]
+   ],
+   "what": "To the DE9: 1 x10 sum, 2 MON A buffered, 3 MON B buffered, 4 GND, 5 +12 V ext, 6 GND, 7 −12 V ext"
+  },
+  {
+   "ref": "J4",
+   "value": "SWITCH (DPST)",
+   "pins": [
+    [
+     "1",
+     "+12V_IN"
+    ],
+    [
+     "2",
+     "Net-(J4-Pin_2)"
+    ],
+    [
+     "3",
+     "-12V_IN"
+    ],
+    [
+     "4",
+     "Net-(J4-Pin_4)"
+    ]
+   ],
+   "what": "Panel DPST switch: 1–2 switches +12 V, 3–4 switches −12 V (or two wire links)"
+  },
+  {
+   "ref": "J5",
+   "value": "SUM OUT",
+   "pins": [
+    [
+     "1",
+     "SUM_OUT"
+    ],
+    [
+     "2",
+     "GND"
+    ]
+   ],
+   "what": "SUM OUT x1 to the SMA: 1 signal, 2 GND"
+  },
+  {
+   "ref": "J6",
+   "value": "LED",
+   "pins": [
+    [
+     "1",
+     "Net-(J6-Pin_1)"
+    ],
+    [
+     "2",
+     "GND"
+    ]
+   ],
+   "what": "Power LED: 1 anode, 2 GND"
+  }
+ ],
+ "testpoints": [
+  {
+   "ref": "TP1",
+   "net": "+12V"
+  },
+  {
+   "ref": "TP2",
+   "net": "-12V"
+  },
+  {
+   "ref": "TP3",
+   "net": "+6V"
+  },
+  {
+   "ref": "TP4",
+   "net": "-6V"
+  },
+  {
+   "ref": "TP5",
+   "net": "SUM_OUT"
+  },
+  {
+   "ref": "TP6",
+   "net": "GND"
+  },
+  {
+   "ref": "TP7",
+   "net": "X10_OUT"
+  }
+ ],
+ "fuses": [
+  "F1 PTC 0.35A",
+  "F2 PTC 0.35A",
+  "F3 PTC 0.2A",
+  "F4 PTC 0.2A"
+ ],
+ "leds": [],
+ "sections": [
+  {
+   "title": "Before power",
+   "checks": [
+    {
+     "what": "Visual: no bridges under the ICs, polarity of every diode, tantalum and IC as in the guide page, flux cleaned (IPA both sides)",
+     "kind": "tick"
+    },
+    {
+     "what": "R12 fitted (0R, DC bond of GND to the chassis via H4) or left out (RF-only bond through C20), as this setup needs",
+     "kind": "tick"
+    },
+    {
+     "what": "Ohms TP1 (+12V) to TP6, meter on the 2 kΩ range",
+     "kind": "value",
+     "unit": "Ω",
+     "min": 100,
+     "max": null,
+     "expect": "> 100 Ω, may rise while the caps charge; a short reads < 10 Ω"
+    },
+    {
+     "what": "Ohms TP2 (-12V) to TP6, meter on the 2 kΩ range",
+     "kind": "value",
+     "unit": "Ω",
+     "min": 100,
+     "max": null,
+     "expect": "> 100 Ω, may rise while the caps charge; a short reads < 10 Ω"
+    },
+    {
+     "what": "Ohms TP3 (+6V) to TP6, meter on the 2 kΩ range",
+     "kind": "value",
+     "unit": "Ω",
+     "min": 100,
+     "max": null,
+     "expect": "> 100 Ω, may rise while the caps charge; a short reads < 10 Ω"
+    },
+    {
+     "what": "Ohms TP4 (-6V) to TP6, meter on the 2 kΩ range",
+     "kind": "value",
+     "unit": "Ω",
+     "min": 100,
+     "max": null,
+     "expect": "> 100 Ω, may rise while the caps charge; a short reads < 10 Ω"
+    }
+   ]
+  },
+  {
+   "title": "First power, current-limited",
+   "checks": [
+    {
+     "what": "J2 unplugged. Supply on J1 (1 +12 V, 2 GND, 3 −12 V); J4 wired to the switch or linked 1–2 and 3–4",
+     "kind": "tick"
+    },
+    {
+     "what": "Current limit 50 mA per channel; switch both channels on together",
+     "kind": "tick"
+    },
+    {
+     "what": "Current drawn on +12 V (J2 unplugged)",
+     "kind": "value",
+     "unit": "mA",
+     "min": 3,
+     "max": 25,
+     "expect": "≈ 8 mA: LT3045 2.2 + 2× OPA2277 3.2 + LED 1.8 + trimmer dividers 1.1 (estimate)"
+    },
+    {
+     "what": "Current drawn on −12 V (J2 unplugged)",
+     "kind": "value",
+     "unit": "mA",
+     "min": 3,
+     "max": 25,
+     "expect": "≈ 6.5 mA: LT3094 + 2× OPA2277 + trimmer dividers (estimate)"
+    },
+    {
+     "what": "Power LED on J6 lights (if fitted)",
+     "kind": "tick",
+     "expect": "on, 1.5–2 mA"
+    }
+   ]
+  },
+  {
+   "title": "Rails",
+   "checks": [
+    {
+     "what": "TP1 (+12V) to TP6 (GND)",
+     "min": 11.4,
+     "max": 11.95,
+     "expect": "≈ +11.7 V: supply − MBR0540 drop",
+     "kind": "value",
+     "unit": "V"
+    },
+    {
+     "what": "TP2 (−12V) to TP6",
+     "min": -11.95,
+     "max": -11.4,
+     "expect": "≈ −11.7 V",
+     "kind": "value",
+     "unit": "V"
+    },
+    {
+     "what": "TP3 (+6V) to TP6",
+     "min": 5.9,
+     "max": 6.18,
+     "expect": "+6.04 V: 100 µA × 60.4 k (LT3045)",
+     "kind": "value",
+     "unit": "V"
+    },
+    {
+     "what": "TP4 (−6V) to TP6",
+     "min": -6.18,
+     "max": -5.9,
+     "expect": "−6.04 V: LT3094, R8 60.4 k",
+     "kind": "value",
+     "unit": "V"
+    },
+    {
+     "what": "J2 pin 1 (+6V_DET, after FB3) to TP6",
+     "min": 5.9,
+     "max": 6.18,
+     "expect": "+6.04 V",
+     "kind": "value",
+     "unit": "V"
+    },
+    {
+     "what": "J2 pin 3 (−6V_DET, after FB4) to TP6",
+     "min": -6.18,
+     "max": -5.9,
+     "expect": "−6.04 V",
+     "kind": "value",
+     "unit": "V"
+    },
+    {
+     "what": "J3 pin 5 (+12 V ext, through F3) to TP6",
+     "min": 11.4,
+     "max": 11.95,
+     "expect": "≈ +11.7 V",
+     "kind": "value",
+     "unit": "V"
+    },
+    {
+     "what": "J3 pin 7 (−12 V ext, through F4) to TP6",
+     "min": -11.95,
+     "max": -11.4,
+     "expect": "≈ −11.7 V",
+     "kind": "value",
+     "unit": "V"
+    }
+   ],
+   "note": "Supply at 12.00 V. Any value out: switch off and find it before the next section."
+  },
+  {
+   "title": "Adjustments",
+   "checks": [
+    {
+     "what": "RV1: offset of the sum (OUT_AMP = A + B + 0.1 × wiper, range ±0.55 V). Turn until TP5 (SUM_OUT) reads 0",
+     "kind": "value",
+     "unit": "V",
+     "min": -0.002,
+     "max": 0.002,
+     "expect": "0.000 V ±2 mV"
+    },
+    {
+     "what": "RV2: offset of the x10 output (0.5 × wiper, range ±2.7 V). Turn until TP7 (X10_OUT) reads 0",
+     "kind": "value",
+     "unit": "V",
+     "min": -0.005,
+     "max": 0.005,
+     "expect": "0.000 V ±5 mV"
+    }
+   ],
+   "note": "J2 still unplugged: R22 / R23 (10 M) hold both monitor inputs at 0 V. RV1 first, then RV2."
+  },
+  {
+   "title": "Function",
+   "checks": [
+    {
+     "what": "Input at J2 pin 6",
+     "kind": "value",
+     "unit": "V",
+     "min": 0.099,
+     "max": 0.101,
+     "expect": "0.100 V (set)"
+    },
+    {
+     "what": "J3 pin 2 (MON A buffered)",
+     "kind": "value",
+     "unit": "V",
+     "min": 0.098,
+     "max": 0.102,
+     "expect": "0.100 V: unity follower U4A"
+    },
+    {
+     "what": "TP5 (SUM_OUT, x1)",
+     "kind": "value",
+     "unit": "V",
+     "min": 0.097,
+     "max": 0.103,
+     "expect": "0.100 V: A + B, B = 0"
+    },
+    {
+     "what": "TP7 (X10_OUT)",
+     "kind": "value",
+     "unit": "V",
+     "min": 0.99,
+     "max": 1.016,
+     "expect": "1.003 V: 10.03 × sum"
+    },
+    {
+     "what": "Source moved to J2 pin 5 (MON B), 100 mV: J3 pin 3 (MON B buffered)",
+     "kind": "value",
+     "unit": "V",
+     "min": 0.098,
+     "max": 0.102,
+     "expect": "0.100 V"
+    },
+    {
+     "what": "Same input: TP5 (SUM_OUT)",
+     "kind": "value",
+     "unit": "V",
+     "min": 0.097,
+     "max": 0.103,
+     "expect": "0.100 V"
+    },
+    {
+     "what": "Source off. Detector on J2, lid on, no light: TP5 (SUM_OUT) dark level",
+     "kind": "value",
+     "unit": "mV",
+     "min": null,
+     "max": null,
+     "expect": "record: the reference for later checks"
+    },
+    {
+     "what": "Current on +12 V with the detector",
+     "kind": "value",
+     "unit": "mA",
+     "min": null,
+     "max": 300,
+     "expect": "record; below the 0.35 A hold current of F1"
+    }
+   ],
+   "note": "Source on J2 pin 6 (MON A) against pin 2 (GND), set to 100 mV as read on the DMM at J2."
+  },
+  {
+   "title": "Close",
+   "checks": [
+    {
+     "what": "Label the board with its letter and the date; note any rework in the record",
+     "kind": "tick"
+    },
+    {
+     "what": "Record exported (CSV) and filed with the project",
+     "kind": "tick"
+    }
+   ]
+  }
+ ],
+ "hints": [
+  "A  POWER INPUT, SWITCH, PROTECTION, +/-6 V REGULATORS",
+  "Vout = 100 uA x 60.4 k = 6.04 V",
+  "|Vout| = 100 uA x 60.4 k = 6.04 V",
+  "J1 = +/-12 V supply in (wire pads)",
+  "J4 = external DPST power switch (wire pads):",
+  "1-2 switches +12 V, 3-4 switches -12 V",
+  "Each rail: PTC 0.35 A (board + DE9 +/-12 V) -> series Schottky (reverse polarity) -> SMAJ13A TVS -> 220R@100MHz ferrite -> 22 uF tant || 22 uF X7R.  Apply +12 V and -12 V together (DPST)",
+  "LT3094: IN = pins 1, 2 + exposed pad 13",
+  "LT3045: GND = pin 9 + exposed pad 13",
+  "B  KOHERON PDX10B-3-DC-SI SUPPLY (J2)",
+  "J2 (Koheron order): 1 +V, 2 GND, 3 -V, 4 GND, 5 MON- (B_RAW), 6 MON+ (A_RAW)",
+  "Extra ferrite + 10 uF || 100 nF isolates the detector supply",
+  "F  FAST SUM OUT (J5) + POWER-ON LED (J6)",
+  "J5 (SMA hole): 1 SUM_OUT (high-Z in), 2 GND",
+  "J6 (PWR-switch gap): 1 LED anode, 2 GND",
+  "I_LED = (6 V - V_LED) / 2.2k = 1.5-2 mA",
+  "G  x10 SLOW SUM OUTPUT (U1B)",
+  "Vout = (200k/210k)(1 + 95.3k/10k) x OUT_AMP = 10.03 x sum",
+  "trim: 0.50 x V_wiper2 -> +/-2.7 V at output",
+  "poles: 9.5k x 150 nF = 111 Hz, 95.3k x 15 nF = 111 Hz -> -3 dB at 72 Hz",
+  "C  SUMMING AMP (U1A):  OUT_AMP = MON_A + MON_B + 0.1 V_wiper",
+  "OUT_AMP = MON_A + MON_B (buffered monitor outputs, block H)",
+  "G = 1 + 11k/10k = 2.1 on (A+B+0.1 Vw)/2.1;  input RC 33 kHz, feedback pole 14.5 kHz",
+  "U1 OPA2277 supply, bypass at pins 8 / 4",
+  "D  OUTPUT TO DE9 (J3), ESD, TEST PADS",
+  "J3 (wire pads behind the DE9): 1 x10 slow sum, 2 MON+ buf,",
+  "3 MON- buf, 4 GND, 5 +12 V, 6 GND (same net, own pad), 7 -12 V",
+  "(+/-12 V for an ext. amp, 0.2 A PTCs F3/F4, <= 100 mA; keep off signal pins). x1 sum -> J5",
+  "D5-D8: SD12C-01FTG, bidir. 12 V TVS at the pads",
+  "test pads (bottom side)",
+  "H  MON BUFFER (U4, unity followers) + 6 V RAIL CLAMPS",
+  "MON 1 kOhm source -> follower -> 100R -> DE9; R22/R23 10M define the inputs when J2 is unplugged",
+  "D9/D10 MBR0540: hold +/-6 V near GND if one rail is missing",
+  "E  CHASSIS BOND, MOUNTING",
+  "H4 (plated) = chassis.",
+  "R12 0R: DC bond to GND.  Omit R12,",
+  "keep C20 10 nF: RF-only bond.",
+  "H1 7.2 mm (7 mm spacer), 10 mm Cu-free; H2, H3 M3"
+ ]
+}

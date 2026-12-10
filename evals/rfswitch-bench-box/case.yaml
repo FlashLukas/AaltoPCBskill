@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: rfswitch-bench-box
+expected_outcome: |
+  Takes the board outline, holes and connector positions from the project (58 x 34 mm board, M3 holes, USB-B and terminal block at the edges), writes a box parameter table, picks a printer and material from the owner's stock with a reason (MK4S, PETG or ESD ABS), gives clearances and insert/screw details, cut-outs for USB-B and the terminal block, and plans a STEP fit check; does not order anything.

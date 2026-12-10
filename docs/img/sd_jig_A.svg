@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="326" height="373" viewBox="0 0 326 373" font-family="sans-serif">
+<rect width="100%" height="100%" rx="12" fill="#d9e1e8" stroke="#555"/>
+<polygon points="260.8,88.0 262.1,88.2 263.4,88.5 264.7,88.9 265.9,89.5 267.1,90.2 268.1,91.0 269.1,92.0 269.9,93.1 270.6,94.2 271.2,95.4 271.7,96.7 272.0,98.0 272.1,99.3 272.1,100.0 272.1,112.0 272.1,112.6 271.9,113.7 271.6,114.8 271.2,115.8 270.5,116.8 269.8,117.7 268.9,118.4 268.0,119.0 266.9,119.5 265.8,119.8 264.7,120.0 264.1,120.0 260.0,120.0 259.4,120.0 258.3,120.2 257.2,120.5 256.2,121.0 255.2,121.6 254.3,122.3 253.6,123.2 253.0,124.2 252.5,125.2 252.2,126.3 252.0,127.4 252.0,128.0 252.0,288.0 252.0,288.6 252.2,289.7 252.5,290.8 253.0,291.8 253.6,292.8 254.3,293.7 255.2,294.4 256.2,295.0 257.2,295.5 258.3,295.8 259.4,296.0 260.0,296.0 264.1,296.0 264.7,296.0 265.8,296.2 266.9,296.5 268.0,297.0 268.9,297.6 269.8,298.3 270.5,299.2 271.2,300.2 271.6,301.2 271.9,302.3 272.1,303.4 272.1,304.0 272.1,308.0 272.1,308.7 272.0,310.0 271.7,311.3 271.2,312.6 270.6,313.8 269.9,314.9 269.1,316.0 268.1,317.0 267.1,317.8 265.9,318.5 264.7,319.1 263.4,319.5 262.1,319.8 260.8,320.0 260.1,320.0 48.0,320.0 47.3,320.0 46.0,319.8 44.7,319.5 43.4,319.1 42.2,318.5 41.1,317.8 40.0,317.0 39.0,316.0 38.2,314.9 37.5,313.8 36.9,312.6 36.5,311.3 36.2,310.0 36.0,308.7 36.0,308.0 36.0,304.0 36.0,303.4 36.2,302.3 36.5,301.2 37.0,300.2 37.6,299.2 38.3,298.3 39.2,297.6 40.2,297.0 41.2,296.5 42.3,296.2 43.4,296.0 44.0,296.0 44.6,296.0 45.7,295.8 46.8,295.5 47.8,295.0 48.8,294.4 49.7,293.7 50.4,292.8 51.0,291.8 51.5,290.8 51.8,289.7 52.0,288.6 52.0,288.0 52.0,211.8 52.0,211.3 52.2,210.1 52.5,209.0 53.0,208.0 53.6,207.0 54.3,206.2 55.2,205.4 56.2,204.8 57.2,204.3 58.3,204.0 59.4,203.8 60.0,203.8 124.0,203.8 124.5,203.8 125.7,203.7 126.8,203.3 127.8,202.9 128.8,202.3 129.7,201.5 130.4,200.6 131.0,199.7 131.5,198.6 131.8,197.5 132.0,196.4 132.0,195.8 132.0,96.0 132.0,95.4 132.2,94.3 132.5,93.2 133.0,92.2 133.6,91.2 134.3,90.3 135.2,89.6 136.2,89.0 137.2,88.5 138.3,88.2 139.4,88.0 140.0,88.0 260.1,88.0" fill="#f7f7f2" stroke="#222" stroke-width="1.5"/>
+<rect x="155.4" y="95.3" width="63.2" height="14.2" fill="#c84" fill-opacity=".55"><title>J2 2.4</title></rect>
+<rect x="232.7" y="148.5" width="21.4" height="14.2" fill="#c84" fill-opacity=".55"><title>R10 1.3</title></rect>
+<rect x="200.2" y="148.5" width="15.6" height="26.2" fill="#c84" fill-opacity=".55"><title>R3 1.4</title></rect>
+<rect x="227.9" y="209.7" width="25.6" height="15.8" fill="#c84" fill-opacity=".55"><title>D9 2.1</title></rect>
+<rect x="232.6" y="159.6" width="21.6" height="14.4" fill="#c84" fill-opacity=".55"><title>C19 2.1</title></rect>
+<rect x="232.6" y="195.6" width="21.6" height="14.4" fill="#c84" fill-opacity=".55"><title>C25 2.1</title></rect>
+<rect x="98.9" y="226.4" width="26.2" height="19.2" fill="#c84" fill-opacity=".55"><title>F4 2.5</title></rect>
+<rect x="232.7" y="184.5" width="21.4" height="14.2" fill="#c84" fill-opacity=".55"><title>R15 1.3</title></rect>
+<rect x="205.6" y="120.0" width="21.6" height="14.4" fill="#c84" fill-opacity=".55"><title>C17 2.1</title></rect>
+<rect x="184.5" y="145.7" width="21.4" height="14.2" fill="#c84" fill-opacity=".55"><title>R5 1.3</title></rect>
+<rect x="77.5" y="246.7" width="25.6" height="15.8" fill="#c84" fill-opacity=".55"><title>D1 2.1</title></rect>
+<rect x="186.8" y="187.2" width="21.6" height="14.4" fill="#c84" fill-opacity=".55"><title>C13 2.1</title></rect>
+<rect x="140.9" y="166.1" width="14.2" height="21.4" fill="#c84" fill-opacity=".55"><title>R16 1.3</title></rect>
+<rect x="58.9" y="282.1" width="14.2" height="21.4" fill="#c84" fill-opacity=".55"><title>R12 1.3</title></rect>
+<rect x="56.5" y="245.0" width="26.2" height="19.2" fill="#c84" fill-opacity=".55"><title>F1 2.5</title></rect>
+<rect x="144.1" y="183.7" width="14.2" height="21.4" fill="#c84" fill-opacity=".55"><title>R18 1.3</title></rect>
+<rect x="88.5" y="271.7" width="16.6" height="16.6" fill="#7a5" fill-opacity=".55"><title>TP4 1.0</title></rect>
+<rect x="67.2" y="282.0" width="14.4" height="21.6" fill="#c84" fill-opacity=".55"><title>C20 2.1</title></rect>
+<rect x="209.7" y="149.2" width="15.8" height="26.4" fill="#c84" fill-opacity=".55"><title>C11 2.5</title></rect>
+<rect x="224.4" y="115.2" width="14.4" height="21.6" fill="#c84" fill-opacity=".55"><title>C26 2.1</title></rect>
+<rect x="158.5" y="166.1" width="14.2" height="21.4" fill="#c84" fill-opacity=".55"><title>R17 1.3</title></rect>
+<rect x="143.7" y="133.7" width="21.4" height="14.2" fill="#c84" fill-opacity=".55"><title>FB3 2.1</title></rect>
+<rect x="170.5" y="256.5" width="14.2" height="21.4" fill="#c84" fill-opacity=".55"><title>FB2 2.1</title></rect>
+<rect x="152.9" y="183.7" width="14.2" height="21.4" fill="#c84" fill-opacity=".55"><title>R13 1.3</title></rect>
+<rect x="156.2" y="115.2" width="21.6" height="14.4" fill="#c84" fill-opacity=".55"><title>C21 2.1</title></rect>
+<rect x="65.3" y="226.5" width="22.8" height="14.2" fill="#c84" fill-opacity=".55"><title>D6 2.0</title></rect>
+<rect x="65.3" y="216.5" width="22.8" height="14.2" fill="#c84" fill-opacity=".55"><title>D8 2.0</title></rect>
+<rect x="65.3" y="236.9" width="22.8" height="14.2" fill="#c84" fill-opacity=".55"><title>D7 2.0</title></rect>
+<rect x="169.9" y="161.4" width="36.2" height="28.7" fill="#c84" fill-opacity=".55"><title>U1 2.6</title></rect>
+<rect x="161.6" y="150.0" width="14.4" height="21.6" fill="#c84" fill-opacity=".55"><title>C12 2.1</title></rect>
+<rect x="82.9" y="226.5" width="21.4" height="14.2" fill="#c84" fill-opacity=".55"><title>R20 1.3</title></rect>
+<rect x="57.3" y="271.7" width="16.6" height="16.6" fill="#7a5" fill-opacity=".55"><title>TP1 1.0</title></rect>
+<rect x="209.3" y="129.3" width="21.4" height="14.2" fill="#c84" fill-opacity=".55"><title>R22 1.3</title></rect>
+<rect x="56.5" y="258.6" width="26.2" height="19.2" fill="#c84" fill-opacity=".55"><title>F2 2.5</title></rect>
+<rect x="109.3" y="271.7" width="16.6" height="16.6" fill="#7a5" fill-opacity=".55"><title>TP7 1.0</title></rect>
+<rect x="232.7" y="170.9" width="21.4" height="14.2" fill="#c84" fill-opacity=".55"><title>R14 1.3</title></rect>
+<rect x="208.9" y="174.1" width="14.2" height="21.4" fill="#c84" fill-opacity=".55"><title>R1 1.3</title></rect>
+<rect x="174.2" y="115.2" width="21.6" height="14.4" fill="#c84" fill-opacity=".55"><title>C22 2.1</title></rect>
+<rect x="98.9" y="271.7" width="16.6" height="16.6" fill="#7a5" fill-opacity=".55"><title>TP5 1.0</title></rect>
+<rect x="161.6" y="182.0" width="14.4" height="21.6" fill="#c84" fill-opacity=".55"><title>C23 2.1</title></rect>
+<rect x="164.5" y="133.7" width="21.4" height="14.2" fill="#c84" fill-opacity=".55"><title>FB4 2.1</title></rect>
+<rect x="77.5" y="260.3" width="25.6" height="15.8" fill="#c84" fill-opacity=".55"><title>D2 2.1</title></rect>
+<rect x="190.0" y="120.0" width="21.6" height="14.4" fill="#c84" fill-opacity=".55"><title>C16 2.1</title></rect>
+<rect x="166.9" y="201.7" width="21.4" height="14.2" fill="#c84" fill-opacity=".55"><title>FB1 2.1</title></rect>
+<rect x="226.8" y="222.8" width="14.4" height="21.6" fill="#c84" fill-opacity=".55"><title>C7 2.1</title></rect>
+<rect x="218.9" y="222.9" width="14.2" height="21.4" fill="#c84" fill-opacity=".55"><title>R7 1.3</title></rect>
+<rect x="218.9" y="262.9" width="14.2" height="21.4" fill="#c84" fill-opacity=".55"><title>R8 1.3</title></rect>
+<rect x="239.6" y="115.2" width="14.4" height="21.6" fill="#c84" fill-opacity=".55"><title>C27 2.1</title></rect>
+<rect x="224.7" y="174.1" width="14.2" height="21.4" fill="#c84" fill-opacity=".55"><title>R11 1.3</title></rect>
+<rect x="220.1" y="151.7" width="14.2" height="21.4" fill="#c84" fill-opacity=".55"><title>R4 1.3</title></rect>
+<rect x="200.0" y="171.6" width="14.4" height="21.6" fill="#c84" fill-opacity=".55"><title>C18 2.1</title></rect>
+<rect x="232.7" y="133.3" width="21.4" height="14.2" fill="#c84" fill-opacity=".55"><title>R9 1.3</title></rect>
+<rect x="227.9" y="242.5" width="25.6" height="15.8" fill="#c84" fill-opacity=".55"><title>D10 2.1</title></rect>
+<rect x="149.7" y="149.3" width="14.2" height="21.4" fill="#c84" fill-opacity=".55"><title>R19 1.3</title></rect>
+<rect x="122.1" y="271.7" width="16.6" height="16.6" fill="#c84" fill-opacity=".55"><title>TP6 2.6</title></rect>
+<rect x="216.9" y="174.1" width="14.2" height="21.4" fill="#c84" fill-opacity=".55"><title>R2 1.3</title></rect>
+<rect x="209.3" y="137.3" width="21.4" height="14.2" fill="#c84" fill-opacity=".55"><title>R23 1.3</title></rect>
+<rect x="78.1" y="271.7" width="16.6" height="16.6" fill="#7a5" fill-opacity=".55"><title>TP3 1.0</title></rect>
+<rect x="149.6" y="166.0" width="14.4" height="21.6" fill="#c84" fill-opacity=".55"><title>C24 2.1</title></rect>
+<rect x="67.7" y="271.7" width="16.6" height="16.6" fill="#7a5" fill-opacity=".55"><title>TP2 1.0</title></rect>
+<rect x="82.9" y="236.9" width="21.4" height="14.2" fill="#c84" fill-opacity=".55"><title>R21 1.3</title></rect>
+<rect x="226.8" y="262.8" width="14.4" height="21.6" fill="#c84" fill-opacity=".55"><title>C8 2.1</title></rect>
+<rect x="98.9" y="212.8" width="26.2" height="19.2" fill="#c84" fill-opacity=".55"><title>F3 2.5</title></rect>
+<circle cx="52.5" cy="209.0" r="28.0" fill="#68a" fill-opacity=".45"/>
+<circle cx="252.0" cy="204.0" r="28.0" fill="#68a" fill-opacity=".45"/>
+<circle cx="285.8" cy="333.1" r="28.4" fill="#a6c" fill-opacity=".45"/><circle cx="285.8" cy="333.1" r="10.5" fill="#333"/>
+<text x="154.1" y="22.0" font-size="17" text-anchor="middle" font-weight="bold">A  TOP SIDE UP</text>
+<text x="10" y="367" font-size="10">orange relief, red through-cut, green flat pad, blue notch, violet cam</text></svg>

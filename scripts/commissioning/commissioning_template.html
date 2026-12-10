@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="Commissioning manual and test record for a circuit board: checks before power, current-limited first power, rail voltages at the test points, trimmer adjustments and function tests, with an input per board for each measured value, pass or fail against the limits, and a CSV export of the record. Works like a bring-up checklist or acceptance test sheet for several boards at once.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the bench test sheet, read with a probe in one hand.
+   IDEA: the paper record a technician fills per board, made live: limits beside each box, red the moment a value is out.
+   COLOUR and TYPE: same family as the placement guide (mask green, safety yellow for the board letter); IBM Plex Sans,
+   Plex Mono for measured values. LAYOUT: one column of section cards, a table per section, board columns on the right. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f2,#101411);--ink:light-dark(#151a16,#e9eee9);--mute:light-dark(#5b665d,#9aa79c);--line:light-dark(#d6dbd4,#2a332c);--card:light-dark(#ffffff,#171d19);--mask:#1d5a3b;--hi:#ffe600;--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fdecea,#2b1513);--ok:light-dark(#1f7a44,#6fd39a);--okbg:light-dark(#e6f4ea,#13261a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+h1,h2{font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:16px max(3vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;margin-bottom:14px}
+header h1{font-size:24px}.sub{color:var(--mute);font-size:14px}
+.boards{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.bchip{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-size:14px;display:flex;gap:8px;align-items:center}
+.bchip b{font:600 16px "IBM Plex Sans Condensed",sans-serif;background:var(--hi);color:#111;border-radius:5px;padding:0 7px}
+.bchip .f{color:var(--bad);font-weight:600}.bchip .p{color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:19px;margin-bottom:8px;display:flex;gap:10px;align-items:baseline}
+.card h2 .n{font:600 14px "IBM Plex Sans Condensed",sans-serif;color:var(--mute)}
+.intro p{margin:0 0 8px}.intro ul{margin:4px 0 8px;padding-left:20px}
+.safety{border-left:5px solid var(--bad);background:var(--badbg);padding:8px 12px;border-radius:6px;margin:8px 0}
+details{margin-top:6px}summary{cursor:pointer;color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:500;text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num{font:600 13px "IBM Plex Sans Condensed",sans-serif;color:var(--mute);white-space:nowrap;width:3.2em}
+td.exp{color:var(--mute);font-size:14px;width:20%}
+td.exp .lim{display:block;font:500 12px "IBM Plex Mono",monospace;color:var(--ink);opacity:.8}
+td.b{width:92px;text-align:center}
+td.b input[type=text]{width:84px;font:500 15px "IBM Plex Mono",monospace;padding:5px 6px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--ink);text-align:right}
+td.b input[type=checkbox]{width:24px;height:24px;accent-color:var(--mask)}
+td.b.ok input[type=text]{border-color:var(--ok);background:var(--okbg)}
+td.b.bad input[type=text]{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.note{display:block;color:var(--bad);font-size:13px;margin-top:2px}
+.pins{font-size:13px;color:var(--mute)}
+textarea{width:100%;min-height:52px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--ink);padding:6px}
+.nb{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:start}
+.nb b{font:600 16px "IBM Plex Sans Condensed",sans-serif;background:var(--hi);color:#111;border-radius:5px;padding:0 7px;margin-top:4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools button{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.tools button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.draft{background:var(--hi);color:#111;padding:6px 10px;border-radius:8px;font-size:14px;margin-bottom:12px}
+.fill{background:var(--hi);color:#111;padding:0 4px;border-radius:3px}
+@media(max-width:700px){td.exp{width:auto}td.b{width:70px}td.b input[type=text]{width:64px}thead th.c{display:none}}
+@media print{body{background:#fff;color:#000;font-size:12px}.tools,.boards{display:none}.card{border:0;padding:0;break-inside:avoid}
+ td.b input[type=text]{border:0;border-bottom:1px solid #999;border-radius:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="wrap">
+<header><div><h1 id="ttl"></h1><div class="sub" id="sub"></div></div><div class="boards" id="chips"></div></header>
+<div id="draft"></div>
+<section class="card intro" id="intro"></section>
+<div id="secs"></div>
+<section class="card"><h2>Notes per board</h2><div class="nb" id="notes"></div></section>
+<div class="tools"><button class="pri" id="csv">Export record (CSV)</button><button id="prt">Print</button><button id="clr">Clear one board…</button></div>
+</div>
+<script>
+const D=__DATA__;
+const L='ABCDEFGH'.slice(0,D.boards||1).split('');
+const K='comm:'+D.key;let R={};try{R=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){R={}}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(R))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fill=s=>esc(s).replace(/FILL IN/g,'<span class="fill">FILL IN</span>');
+const SI={k:1e3,K:1e3,M:1e6,m:1e-3,u:1e-6,'µ':1e-6,n:1e-9};   // 1.8k, 2M2, 4u7 style values
+const num=v=>{const t=String(v).trim().replace(',','.').replace(/\s+/g,'');const m=t.match(/^([+\-−]?\d*\.?\d+)([kKMmuµn]?)(\d*)/);
+ if(!m)return null;let x=parseFloat((m[1].replace('−','-'))+(m[3]&&!m[1].includes('.')?'.'+m[3]:''));if(!isFinite(x))return null;return m[2]?x*SI[m[2]]:x};
+document.getElementById('ttl').textContent=D.title;
+const N=D.sections.reduce((a,s)=>a+s.checks.length,0);
+document.getElementById('sub').textContent=`${L.length} board${L.length>1?'s':''} · ${D.sections.length} sections · ${N} checks`;
+if(JSON.stringify(D).includes('FILL IN')||JSON.stringify(D).includes('"guess":true'))document.getElementById('draft').innerHTML='<div class="draft">Draft: items marked FILL IN are still open.</div>';
+let h='';if(D.purpose)h+=`<p>${fill(D.purpose)}</p>`;
+if(D.equipment&&D.equipment.length)h+=`<p><b>Equipment</b></p><ul>${D.equipment.map(e=>`<li>${fill(e)}</li>`).join('')}</ul>`;
+(D.safety||[]).forEach(s=>h+=`<div class="safety">${fill(s)}</div>`);
+h+=`<details><summary>Connections and test points</summary><table><thead><tr><th>Ref</th><th>What</th><th>Pins</th></tr></thead><tbody>`+
+ D.connectors.map(c=>`<tr><td class="num">${esc(c.ref)}</td><td>${fill(c.what||c.value)}</td><td class="pins">${c.pins.map(p=>esc(p[0]+' '+p[1])).join(' · ')}</td></tr>`).join('')+
+ `</tbody></table><p class="pins">Test points: ${D.testpoints.map(t=>esc(t.ref+' '+t.net)).join(' · ')}</p></details>`;
+document.getElementById('intro').innerHTML=h;
+const lim=c=>{const u=esc(c.unit||'');return c.min!=null&&c.max!=null?`${c.min} … ${c.max} ${u}`:c.min!=null?`≥ ${c.min} ${u}`:c.max!=null?`≤ ${c.max} ${u}`:''};
+let s='';D.sections.forEach((S,si)=>{s+=`<section class="card"><h2><span class="n">${si+1}</span>${esc(S.title)}</h2>`+(S.note?`<p>${fill(S.note)}</p>`:'')+
+ `<table><thead><tr><th>#</th><th>Check</th><th class="c">Expected</th>${L.map(x=>`<th style="text-align:center">${x}</th>`).join('')}</tr></thead><tbody>`;
+ S.checks.forEach((c,ci)=>{const id=`${si}.${ci}`;s+=`<tr><td class="num">${si+1}.${ci+1}</td><td>${fill(c.what)}${c.note?`<span class="note">${fill(c.note)}</span>`:''}</td>`+
+  `<td class="exp">${fill(c.expect||(c.kind==='tick'?'done':''))}${lim(c)?`<span class="lim">${lim(c)}</span>`:''}</td>`+
+  L.map(x=>c.kind==='tick'?`<td class="b"><input type="checkbox" data-id="${id}" data-b="${x}" aria-label="${si+1}.${ci+1} board ${x}"></td>`
+   :`<td class="b"><input type="text" inputmode="decimal" data-id="${id}" data-b="${x}" aria-label="${si+1}.${ci+1} board ${x}${c.unit?' in '+esc(c.unit):''}" placeholder="${esc(c.unit||'')}"></td>`).join('')+`</tr>`});
+ s+='</tbody></table></section>'});
+document.getElementById('secs').innerHTML=s;
+document.getElementById('notes').innerHTML=L.map(x=>`<b>${x}</b><textarea data-note="${x}" aria-label="Notes board ${x}"></textarea>`).join('');
+const chk=(id)=>{const [si,ci]=id.split('.').map(Number);return D.sections[si].checks[ci]};
+function judge(inp){const c=chk(inp.dataset.id),td=inp.parentElement;td.classList.remove('ok','bad');
+ if(inp.type!=='text'||inp.value.trim()==='')return;const v=num(inp.value);if(v==null){td.classList.add('bad');return}
+ if(c.min==null&&c.max==null)return;td.classList.add((c.min==null||v>=c.min)&&(c.max==null||v<=c.max)?'ok':'bad')}
+function chips(){document.getElementById('chips').innerHTML=L.map(x=>{let done=0,bad=0;document.querySelectorAll(`input[data-b="${x}"]`).forEach(i=>{
+ if(i.type==='checkbox'?i.checked:i.value.trim()!=='')done++;if(i.parentElement.classList.contains('bad'))bad++});
+ return `<span class="bchip"><b>${x}</b>${done}/${N}${bad?` <span class="f">${bad} out</span>`:done===N?' <span class="p">complete</span>':''}</span>`}).join('')}
+document.querySelectorAll('input[data-id]').forEach(i=>{const k=i.dataset.id+'|'+i.dataset.b;
+ if(R[k]!=null){if(i.type==='checkbox')i.checked=!!R[k];else i.value=R[k]}judge(i);
+ i.addEventListener(i.type==='checkbox'?'change':'input',()=>{R[k]=i.type==='checkbox'?i.checked:i.value;save();judge(i);chips()})});
+document.querySelectorAll('textarea[data-note]').forEach(t=>{const k='note|'+t.dataset.note;t.value=R[k]||'';t.addEventListener('input',()=>{R[k]=t.value;save()})});
+chips();
+document.getElementById('csv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const rows=[['#','section','check','expected','min','max','unit',...L].map(q).join(',')];
+ D.sections.forEach((S,si)=>S.checks.forEach((c,ci)=>rows.push([`${si+1}.${ci+1}`,S.title,c.what,c.expect||'',c.min??'',c.max??'',c.unit||'',
+  ...L.map(x=>{const v=R[`${si}.${ci}|${x}`];return c.kind==='tick'?(v?'done':''):(v??'')})].map(q).join(','))));
+ L.forEach(x=>rows.push([q('note'),q(x),q(R['note|'+x]||'')].join(',')));
+ const text=rows.join('\r\n'),fn=D.key+'-record.csv';
+ if(window.claude&&claude.use){claude.use('downloads').then(dl=>{   // in a claude.ai artifact: needs the downloads capability declared
+  if(!dl){alert('Saving files is not available in this view.');return}
+  return dl.save({filename:fn,data:text}).catch(e=>{if(!e||e.code!=='declined')alert('Could not save the record: '+((e&&(e.message||e.code))||e))})});return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));   // opened as a local file
+ a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+document.getElementById('prt').onclick=()=>window.print();
+document.getElementById('clr').onclick=()=>{const x=(prompt('Clear the record of which board? ('+L.join(', ')+')')||'').trim().toUpperCase();
+ if(!L.includes(x))return;Object.keys(R).forEach(k=>{if(k.endsWith('|'+x)||k==='note|'+x)delete R[k]});save();location.reload()};
+</script>
+</body></html>
