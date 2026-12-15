@@ -233,7 +233,7 @@ The skill also covers RF boards up to 10 GHz:
 The example has a signal path at 3.1 GHz and a pump at 6.3 GHz. It is a rough placement with the 50 Ω lines drawn, not yet built or measured:
 [`experimental/rf-design`](experimental/rf-design/README.md).
 
-![RF example board, 3D view](experimental/rf-design/img/3d_now.jpg)
+![RF example board, 3D view](experimental/rf-design/img/rf_board_3d.jpg)
 
 ## Install and contents
 

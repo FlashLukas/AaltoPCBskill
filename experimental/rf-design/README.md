@@ -4,7 +4,7 @@
 checked schematic, a rough placement and drawn 50 Ω lines. It is not fully routed, not built and not measured, so read
 it as a record of the process and not as a proven design.
 
-![Rough placement with the RF lines drawn](img/placement.png)
+![Rough placement with the RF lines drawn](img/rf_board_placement.png)
 
 ## The example
 
@@ -40,9 +40,9 @@ Schematic: [schematic.pdf](schematic.pdf)
 
 ## Placement
 
-![3D view of the RF board](img/3d_now.jpg)
+![3D view of the RF board](img/rf_board_3d.jpg)
 
-![Top view of the RF board](img/top_now.jpg)
+![Top view of the RF board](img/rf_board_top.jpg)
 
 The RF path is one row in signal order. The combiner and everything after it sit 5 mm lower, so that the line enters the
 combiner through one quarter circle. The pump comes in from below and crosses nothing.
