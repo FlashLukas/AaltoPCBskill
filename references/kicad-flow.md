@@ -60,7 +60,8 @@
 
 - Simple boards: route by explicit coordinates in `routes.py` (deterministic, reviewable). About 50 connections took
   a handful of rebuilds. Print all pad positions first, draw the lines before the ground vias are placed, and let the via
-  script keep clear of them.
+  script keep clear of them. Use the true distance to each track: a bounding box around a slanted track on the bottom layer
+  blocked good via places on the YIG ring board.
 - Lines through a row of ground vias (shield wall, RF line): narrow them to 0.3 mm there and cross midway between two vias, then
   the row keeps its pitch.
 - Dense boards: heavy-current copper by rule first (`powerbus()`: 3 mm buses, 2 mm stubs, vias per device; Kelvin

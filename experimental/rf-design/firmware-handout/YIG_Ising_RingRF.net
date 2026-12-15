@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "YIG_Ising_RingRF.kicad_sch")
-		(date "2026-12-15T12:44:22")
+		(date "2026-12-15T14:57:42")
 		(tool "Eeschema 10.0.5")
 		(sheet
 			(number "1")
@@ -5687,6 +5687,9 @@
 							(num "8")
 						)
 						(pin
+							(num "4")
+						)
+						(pin
 							(num "10")
 						)
 						(pin
@@ -7622,6 +7625,11 @@
 					(type "passive")
 				)
 				(pin
+					(num "4")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
 					(num "5")
 					(name "LE")
 					(type "input")
@@ -8066,31 +8074,31 @@
 	(libraries
 		(library
 			(logical "74xGxx")
-			(uri "74xGxx.kicad_sym")
+			(uri "${KICAD10_SYMBOL_DIR}/74xGxx.kicad_sym")
 		)
 		(library
 			(logical "Connector")
-			(uri "Connector.kicad_sym")
+			(uri "${KICAD10_SYMBOL_DIR}/Connector.kicad_sym")
 		)
 		(library
 			(logical "Device")
-			(uri "Device.kicad_sym")
+			(uri "${KICAD10_SYMBOL_DIR}/Device.kicad_sym")
 		)
 		(library
 			(logical "RF_Filter")
-			(uri "RF_Filter.kicad_sym")
+			(uri "${KICAD10_SYMBOL_DIR}/RF_Filter.kicad_sym")
 		)
 		(library
 			(logical "Regulator_Linear")
-			(uri "Regulator_Linear.kicad_sym")
+			(uri "${KICAD10_SYMBOL_DIR}/Regulator_Linear.kicad_sym")
 		)
 		(library
 			(logical "Switch")
-			(uri "Switch.kicad_sym")
+			(uri "${KICAD10_SYMBOL_DIR}/Switch.kicad_sym")
 		)
 		(library
 			(logical "YIG_Ising_RingRF")
-			(uri "YIG_Ising_RingRF.kicad_sym")
+			(uri "${KIPRJMOD}/YIG_Ising_RingRF.kicad_sym")
 		)
 	)
 	(nets
@@ -9033,6 +9041,12 @@
 				(ref "U4")
 				(pin "21")
 				(pinfunction "GND_21")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "4")
+				(pinfunction "GND_4")
 				(pintype "passive")
 			)
 			(node

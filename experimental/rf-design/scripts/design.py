@@ -84,7 +84,7 @@ pad("AT1", YAT0, "AT1_IN", "DSA_IN", 161.29, Y)
 # ---- loop gain
 add("U4", MC+"DAT-31R5A-PP", ("DAT-31R5A-PP+", "DAT-31R5A-PP+", M, "139-DAT-31R5A-PP+", "in stock 215"), "YIG_Ising_RingRF:DG983-2",
     {2: "DSA_IN", 14: "LA2_IN", 1: "ATT16_R", 15: "ATT8", 16: "ATT4", 17: "ATT2", 19: "ATT1", 20: "ATT0.5", 3: "DSA_NC3",
-     5: "+3.3V", 6: "+3.3V", 9: "+3.3V", **gnd(7,8,10,11,12,13,18,21)}, 182.88, Y, land="DG983-2 / PL-180")
+     5: "+3.3V", 6: "+3.3V", 9: "+3.3V", **gnd(4,7,8,10,11,12,13,18,21)}, 182.88, Y, land="DG983-2 / PL-180")
 add("C8", "Device:C", C100n, fC6, {1: "+3.3V", 2: G}, 193.04, 69.85)
 add("C9", "Device:C", C100n, fC6, {1: "+3.3V", 2: G}, 201.93, 69.85)
 add("R4", "Device:R", R10k, fR6, {1: "DSA_NC3", 2: G}, 161.29, 109.22)

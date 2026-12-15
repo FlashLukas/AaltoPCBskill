@@ -9,8 +9,8 @@ Decoupling of the other chips, nearest same-net pad:
   U4: C8 1.12, C9 1.16
   U10: C19 0.73
   U11: C20 4.0, C32 1.0, C21 1.0, C22 3.8, C23 6.6, C24 1.3
-  U12: C25 2.48, C26 2.71
+  U12: C25 2.48, C26 2.48
 RF nets with an open connection: none
-open DC connections per net: {'+5V': 12, '+3.3V': 11, 'Net-(D1-A)': 7, 'Net-(J4-In)': 2, '/ATT0.5': 2, '/ATT1': 2, '/ATT2': 2, '/ATT4': 2, '/ATT8': 2, '/ATT16': 2, 'Net-(U11-SET)': 2, 'Net-(U2-CTRL)': 1, 'Net-(R8-Pad2)': 1, 'Net-(R9-Pad1)': 1, 'Net-(D2-A)': 1, 'Net-(U4-N/C)': 1, 'Net-(U4-16)': 1, 'Net-(D1-K)': 1}
-gap from line edge to ground at line centres, mm: count {0.35: 25, 0.5: 1, 0.65: 1}
+open DC connections per net: {}
+gap from line edge to ground at line centres, mm: count {0.35: 24, 0.44: 1, 0.62: 1, 0.85: 1}
 farthest ground via from a line, mm: [(1.4813720659564213, 'Net-(J2-In)', 4.9, 41.0), (1.4762574677579476, 'Net-(J3-In)', 119.2, 55.0), (1.445021591343533, 'Net-(J2-In)', 3.7, 41.0), (1.4393287883979509, 'Net-(J3-In)', 120.3, 55.0)]

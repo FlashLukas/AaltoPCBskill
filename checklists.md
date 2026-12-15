@@ -89,6 +89,8 @@ A6 Scenarios (below) with corner sets and case counts.
       holes: move off the pad or plug), whole board, by `scripts/via_in_pad.py`: FAIL when the via **drill circle**
       intersects an SMD pad (a "centre in pad" test misses drills partly in the pad); an own-net ring within 0.2 mm of a
       pad is a Note. Bodies and courtyards against the outline and the enclosure.
+- [ ] B11 Every numbered pad has a net or a no-connect pin (`scripts/release_gate.py`, line `pads`): a pin missing in the symbol
+      leaves a floating pad that ERC, DRC and parity do not report.
 - [ ] B9 Reproduce the designer's DRC, power-path and analog reports.
 
 ## Scenarios (adapt; S-list from CD-PWR)

@@ -4,6 +4,8 @@ Checks (each PASS / WARN / FAIL / SKIP; SKIP always says why, so a gap is never 
   drc        kicad-cli DRC with schematic parity on a temporary copy (rule file copied beside it; ${KIPRJMOD} in the
              lib tables made absolute, so project libraries outside the board folder still resolve):
              0 errors, 0 unconnected, parity only on --allow-parity refs (e.g. mounting holes H1-H4)
+  pads       no numbered copper pad without a net: a pin missing in the symbol leaves a floating pad that ERC, DRC and
+             parity do not report (DAT-31R5A ground pin 4, YIG ring board)
   netclass   every net-class name and pattern in the .kicad_pro also appears in the build script(s) (--generator),
              so a rebuild does not drop it (CD-PWR G6: EN_VPL, QA_G were on the board but not in build_pcb.py)
   stale      no source (generator, design.py, board, schematics, --sources) newer than the oldest output
@@ -82,6 +84,19 @@ def check_drc(a, board):
         res('drc', 'FAIL' if errs or unc or par_bad else 'PASS', detail)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def check_pads(text):
+    """Numbered copper pads without a net: the symbol has no such pin. ERC, DRC and parity are all silent about it."""
+    bad = []
+    for f in re.split(r'\n\t\(footprint ', text)[1:]:
+        ref = re.search(r'\(property "Reference" "([^"]*)"', f); ref = ref.group(1) if ref else '?'
+        if re.search(r'\(attr[^)]*board_only', f): continue
+        for p in re.split(r'\n\t\t\(pad ', f)[1:]:
+            p = p.split('\n\t\t)')[0]; m = re.match(r'"([^"]*)" (\w+)', p)
+            if m and m.group(1) and m.group(2) != 'np_thru_hole' and '.Cu' in p and '(net ' not in p: bad.append(f'{ref}.{m.group(1)}')
+    bad = sorted(set(bad))
+    res('pads', 'FAIL' if bad else 'PASS', f'numbered pads the schematic does not know: {", ".join(bad[:8])}' if bad else 'every numbered pad has a net or a no-connect pin')
 
 
 def check_netclass(a, board):
@@ -184,7 +199,7 @@ def main():
     board = a.board; bt = open(board, encoding='utf-8', errors='replace').read()
     if a.no_drc: res('drc', 'SKIP', '--no-drc given')
     else: check_drc(a, board)
-    check_netclass(a, board)
+    check_pads(bt); check_netclass(a, board)
     outs = check_gerbers(a, bt) + check_bom(a)
     check_stale(a, board, outs)
     head = f"Release gate {time.strftime('%Y-%m-%d %H:%M')} board {os.path.basename(board)} sha1 {sha1(board)[:12]}"

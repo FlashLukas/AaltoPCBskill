@@ -40,7 +40,8 @@ by the hardware session: it is the only one that knows it. Template: `templates/
    not a line of code.
 2. **Fill** sections 2 to 15 from `brief.md`, `01-limits-and-interfaces.md`, `05-decisions.md`, the level plan and the datasheets. Delete
    sections that do not apply, with one line why.
-3. **Copy** the schematic PDF, netlist and calculations the text refers to into the folder. Datasheets as links, with page numbers.
+3. **Copy** the schematic PDF, netlist and calculations the text refers to into the folder. KiCad writes the full path of the
+   schematic, user name included, into the netlist (`(source "...")`): cut it to the file name before the folder leaves the PC. Datasheets as links, with page numbers.
 4. **Check** with `--check`: no TODO left, netlist unchanged, generated tables current, every `REF.PIN` in the text exists, no
    absolute paths, every named file present.
 5. **Cold read.** A fresh agent (sonnet) gets the folder and nothing else: "Write the plan and list everything you would have to

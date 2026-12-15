@@ -84,6 +84,23 @@ for n, ch, c1, c2, c3, fb in RAILS:              # choke, 10 pF, 10 nF, 4.7 uF, 
     x = q[ch][0]; track(q[ch], (x, q[c3][1]), .4, n)
     for r in (c1, c2, c3, fb): track((x, q[r][1]), q[r], .4, n)
 for n, l, y in STUBS: q = padxy(l, "1"); track((q[0], y), q[:2], .3, n)
+# supply, gain-switch and clock lines
+import routes
+LAY = {"F": pn.F_Cu, "I": pn.In2_Cu, "B": pn.B_Cu}; DC, DCV = [], []
+for n, l, w, pts in routes.TR:
+    q = [padxy(p[0], str(p[1]))[:2] if isinstance(p[0], str) else p for p in pts]
+    for p0, p1 in zip(q, q[1:]): track(p0, p1, w, n, LAY[l]); DC.append((p0, p1, w))
+for n, x, y, dia, dr in routes.VI:
+    v = pn.PCB_VIA(b); v.SetPosition(V(x, y)); v.SetDrill(mm(dr)); v.SetWidth(mm(dia)); v.SetNet(net[n]); b.Add(v); KEEP.append(v); DCV.append((x, y, dia/2))
+# every ground pin of a chip with a paddle goes straight to the paddle
+for r in ("U2","U3","U4","U5","U6","U7","U9","U13","AT1","AT2","AT3","AT4"):
+    box = lambda p: [pn.ToMM(v) for v in (lambda q: (q.GetLeft(), q.GetTop(), q.GetRight(), q.GetBottom()))(p.GetBoundingBox())]
+    g = [p for p in fps[r].Pads() if p.GetNetname() == "GND"]; area = lambda p: p.GetSize().x*p.GetSize().y; ep = max(g, key=area); e = box(ep)
+    for p in g:
+        if p.GetNumber() == ep.GetNumber() or area(p) > .6*area(ep): continue
+        x0, y0, x1, y1 = box(p); cx, cy = (x0+x1)/2, (y0+y1)/2; wd = round(min(x1-x0, y1-y0)-.03, 2)
+        if x1-x0 > y1-y0 and e[1]+wd/2 <= cy <= e[3]-wd/2: track((cx, cy), (e[0]+.15 if cx < e[0] else e[2]-.15, cy), wd, "GND")
+        elif y1-y0 > x1-x0 and e[0]+wd/2 <= cx <= e[2]-wd/2: track((cx, cy), (cx, e[1]+.15 if cy < e[1] else e[3]-.15), wd, "GND")
 # outline, holes
 r = pn.PCB_SHAPE(b, pn.SHAPE_T_RECT); r.SetStart(V(0, 0)); r.SetEnd(V(W, H)); r.SetLayer(pn.Edge_Cuts); r.SetWidth(mm(.1)); b.Add(r); KEEP.append(r)
 for i, (x, y) in enumerate(HOLES):
@@ -97,7 +114,7 @@ for f in b.GetFootprints():
     for pad in f.Pads():
         bb = pad.GetBoundingBox(); obst.append((pn.ToMM(bb.GetLeft()), pn.ToMM(bb.GetTop()), pn.ToMM(bb.GetRight()), pn.ToMM(bb.GetBottom()), pad.GetNetname()))
 for t0 in KEEP:
-    if isinstance(t0, pn.PCB_TRACK) and abs(t0.GetWidth()-mm(.4)) < 2:
+    if isinstance(t0, pn.PCB_TRACK) and not isinstance(t0, pn.PCB_VIA) and t0.GetLayer() == pn.F_Cu and abs(t0.GetWidth()-mm(.4)) < 2:
         p0, p1 = t0.GetStart(), t0.GetEnd(); xs, ys = sorted((pn.ToMM(p0.x), pn.ToMM(p1.x))), sorted((pn.ToMM(p0.y), pn.ToMM(p1.y)))
         obst.append((xs[0]-.2, ys[0]-.2, xs[1]+.2, ys[1]+.2, "rail"))
 def segd(p, u, v):
@@ -112,7 +129,15 @@ def via(x, y, apart=0.95):
         if a0-m < x < a1+m and b0-m < y < b1+m: return
     if any(segd((x, y), u, v) < LW/2+GAP+.25 for u, v, _ in SEG): return
     if any(math.dist((x, y), h) < 3.6 for h in HOLES): return
+    if any(segd((x, y), u, v) < w/2+.2+.25+.001 for u, v, w in DC if u != v): return
+    if any(math.dist((x, y), q[:2]) < q[2]+.2+.25+.005 for q in DCV): return
     v = pn.PCB_VIA(b); v.SetPosition(V(x, y)); v.SetDrill(mm(.25)); v.SetWidth(mm(.5)); v.SetNet(net["GND"]); b.Add(v); KEEP.append(v); VIAS.append((x, y)); return True
+x0, x1, y0, y1 = routes.STRIP; got = [(x0+i*.05, y0+j*.05) for i in range(int((x1-x0)/.05)+1) for j in range(int((y1-y0)/.05)+1) if via(x0+i*.05, y0+j*.05, apart=.9)]
+print("vias between the switch outputs:", [tuple(round(c, 2) for c in q) for q in got]); assert got
+for x, y in routes.EXTRA: assert next((True for dx, dy in sorted(((i*.06, j*.06) for i in range(-9, 10) for j in range(-9, 10)), key=lambda q: math.hypot(*q)) if via(x+dx, y+dy, apart=.6)), 0), (x, y)
+for x, y in routes.CROSS:                          # ground vias tight beside lines that pass below an RF line
+    for dx in (-.61, .61):
+        for dy in (-.9, .9): via(x+dx, y+dy, apart=.5)
 for f in b.GetFootprints():                       # two ground vias at every grounded two-pin part
     ps = [p for p in f.Pads() if p.GetNetname()]
     if len(ps) != 2 or f.GetReference()[0] not in "CLR": continue
@@ -157,18 +182,27 @@ for r in ("J1","J2","J3","J4","J5","J6"):
     for dx, dy in ((-2.54, -1.1), (2.54, -1.1), (2.54, 1.1), (-2.54, 1.1)): o.Append(mm(x+dx), mm(y+dy))
     b.Add(z); KEEP.append(z)
 for lay, nm in ((pn.F_Cu, "GND"), (pn.In1_Cu, "GND"), (pn.In2_Cu, "GND"), (pn.B_Cu, "GND")):
-    z = pn.ZONE(b); z.SetLayer(lay); z.SetNet(net[nm]); z.SetLocalClearance(mm(GAP if lay == pn.F_Cu else .25)); z.SetMinThickness(mm(.2)); z.SetThermalReliefGap(mm(.25)); z.SetThermalReliefSpokeWidth(mm(.3))
+    z = pn.ZONE(b); z.SetLayer(lay); z.SetNet(net[nm]); z.SetLocalClearance(mm({pn.F_Cu: GAP, pn.In1_Cu: .2}.get(lay, .25))); z.SetMinThickness(mm(.2)); z.SetThermalReliefGap(mm(.25)); z.SetThermalReliefSpokeWidth(mm(.3))
     z.SetPadConnection(pn.ZONE_CONNECTION_FULL if lay == pn.F_Cu else pn.ZONE_CONNECTION_THERMAL); z.SetIslandRemovalMode(pn.ISLAND_REMOVAL_MODE_ALWAYS)
     o = z.Outline(); o.NewOutline()
     for x, y in ((.3, .3), (W-.3, .3), (W-.3, H-.3), (.3, H-.3)): o.Append(mm(x), mm(y))
     b.Add(z); KEEP.append(z)
+for r in ("J1","J2","J3","J4","J5","J6"):           # SMA grounds: solid contact on both sides
+    for pad in fps[r].Pads(): pad.SetLocalZoneConnection(pn.ZONE_CONNECTION_FULL)
+for r in ("FL1","FL2","FL3"):                      # filter grounds solid on every layer
+    for pad in fps[r].Pads(): pad.SetLocalZoneConnection(pn.ZONE_CONNECTION_FULL)
+for pad in fps["J7"].Pads(): pad.SetLocalZoneConnection(pn.ZONE_CONNECTION_THERMAL)   # soldered by hand
+bare = [(f.GetReference(), p.GetNumber()) for f in fps.values() for p in f.Pads() if p.GetNumber() and not p.GetNetname()]
+assert not bare, ("numbered pads that the schematic does not know (pin missing in the symbol?)", bare)
 for x1, y1, x2, y2 in FENCES[4:-1]:                 # solder mask open along the shield walls, 1 mm wide
     m = pn.PCB_SHAPE(b, pn.SHAPE_T_SEGMENT); m.SetStart(V(x1, y1)); m.SetEnd(V(x2, y2)); m.SetWidth(mm(1.0)); m.SetLayer(pn.F_Mask); b.Add(m); KEEP.append(m)
 def text(s, x, y, sz=1.0, l=pn.F_SilkS):
     t = pn.PCB_TEXT(b); t.SetText(s); t.SetPosition(V(x, y)); t.SetTextSize(V(sz, sz)); t.SetTextThickness(mm(sz*.15)); t.SetLayer(l); b.Add(t); KEEP.append(t)
 for s, r in (("RF IN","J1"),("COUPLING IN","J2"),("SPIN CLK","J4"),("RF OUT","J5"),("TAP OUT","J6"),("REF IN","J3")):
-    x, y, _ = P[r]; text(s, 7.2 if x < 10 else W-7.2, y-6.4 if r != "J1" else y-6.4)
-text("Polare  YIG Ising ring 3.125 GHz  A3 study", 92, 74, 1.1); text("6.5-9 V", 26.5, 63.5)
+    x, y, _ = P[r]; text(s, 7.2 if x < 10 else W-7.2, y-6.4) if r != "J2" else text(s, 5.2, y-6.4, .8)
+text("Polare  YIG Ising ring 3.125 GHz  A3 study", 92, 74, 1.1); text("6.5-9 V", 26.5, 62.2); text("+", 24.0, 65.4, 1.5); text("-", 29.08, 65.4, 1.5)
+for i, s in enumerate(("16", "8", "4", "2", "1", "0.5")): text(s, 41.65+2.54*i, 19.1, .8)
+text("dB", 57.2, 19.1, .8); text("ON = step removed", 64.5, 12.0, .8); text("all OFF = 31.5 dB", 64.5, 13.6, .8)
 b.SetFileName(OUT); pn.SaveBoard(OUT, b)
 t = open(OUT, encoding="utf8").read()
 st = '''(stackup (layer "F.SilkS" (type "Top Silk Screen")) (layer "F.Paste" (type "Top Solder Paste")) (layer "F.Mask" (type "Top Solder Mask") (thickness 0.01))

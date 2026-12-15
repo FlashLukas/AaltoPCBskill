@@ -231,10 +231,11 @@ The skill also covers RF boards up to 10 GHz:
   ([example](experimental/rf-design/firmware-handout/HANDOUT.md), [guide](references/firmware-handout.md)). It works for any board
   driven by code. New: tested on two netlists and with a cold read by a separate agent, not yet used for real firmware.
 
-The example has a signal path at 3.1 GHz and a pump at 6.3 GHz. It is a rough placement with the 50 Ω lines drawn, not yet built or measured:
+The example has a signal path at 3.1 GHz and a pump at 6.3 GHz. The board is fully routed and was
+reviewed by a separate agent. It is not yet built or measured:
 [`experimental/rf-design`](experimental/rf-design/README.md).
 
-![RF example board, 3D view](experimental/rf-design/img/rf_board_3d.jpg)
+![RF example board, 3D view](experimental/rf-design/img/rf_board_routed_3d.jpg)
 
 ## Install and contents
 
@@ -244,19 +245,19 @@ Install: put this folder at `~/.claude/skills/aalto-pcb-skill/`. Entry point: `S
 |---|---|
 | `SKILL.md` | Phases 0–12 with gates, subagent roster, hard rules |
 | `references/` | Intake, make-or-buy (machine profile), circuit as code, KiCad flow, analog layout, RF layout, firmware handout, review, enclosure, manufacturing, hand assembly (guide page, jig), commissioning manual, publishing the pages as claude.ai artifacts (a handout another session can follow), agents (roster, ledger, tuning log), lessons |
-| `checklists.md` | Schematic, fault logic, RF, PCB (B1–B10), scenarios, release |
+| `checklists.md` | Schematic, fault logic, RF, PCB (B1–B11), scenarios, release |
 | `templates/` | Project `CLAUDE.md`, brief, limits, decisions, findings, agent ledger, firmware handout |
 | `scripts/run_watched.py` | Watchdog for long jobs (Freerouting, DRC, sims): status file, timeouts, tree kill, locks |
-| `scripts/release_gate.py` | DRC with parity on a copy, net classes vs build script, stale outputs, BOM MPNs, Gerber completeness |
+| `scripts/release_gate.py` | DRC with parity on a copy, pads the schematic does not know, net classes vs build script, stale outputs, BOM MPNs, Gerber completeness |
 | `scripts/amp_layout_check.py` | Decoupling gaps per supply pin, sensitive-net length / vias / spread |
-| `scripts/rf_layout_check.py` | RF boards: bends, stubs, ground gap and reference plane, via rows, ground vias per part, shield resonance |
+| `scripts/rf_layout_check.py` | RF boards: bends, stubs, ground gap and reference plane, via rows, ground vias per part, connector launch, shield resonance |
 | `scripts/firmware/` | Firmware handout: drafted from the KiCad netlist, updated and checked against it |
 | `scripts/via_in_pad.py` | Checklist B8: via drills touching SMD pads (FAIL), own-net rings near pads (Note) |
 | `scripts/token_audit.py` | Billed tokens and ~$ per subagent and per owner request from the session transcript, for the agent ledger |
 | `scripts/assembly/` | Hand assembly: board extract, part heights (kicad-cli STL), drafted step list, placement-guide page (artifact template), 3D-printed paste/placement jig with cam clamp (OpenSCAD); see `references/hand-assembly.md` |
 | `scripts/commissioning/` | Commissioning manual: drafted from the board (connectors, test points, rails, trimmers, schematic notes), checked and built as `commissioning.md` and a record page with one column per board; see `references/commissioning.md` |
 | `docs/` | README images and the filled SmallDet commissioning example |
-| `experimental/rf-design/` | RF example in progress: schematic, placement, 50 Ω lines, matching, with its scripts and KiCad files |
+| `experimental/rf-design/` | RF example in progress: schematic, routed board, matching, review findings, fab notes, with its scripts and KiCad files |
 | `evals/` | Test cases (prompt, expected outcome, graders) for the skill-creator eval loop |
 
 The scripts are stdlib Python; `amp_layout_check.py`, `via_in_pad.py` and `assembly/extract_board.py` and `commissioning/draft_commissioning.py` need KiCad's python (pcbnew); `assembly/part_heights.py` calls kicad-cli; jig STLs need OpenSCAD (`C:\Program Files\OpenSCAD\openscad.com`, 2021.01 via winget). Machine paths in the references

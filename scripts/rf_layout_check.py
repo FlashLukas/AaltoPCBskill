@@ -146,6 +146,14 @@ for n, w in WP.items():
                 if c is not None: refcut[c or 'unnamed'] += 1
                 elif not any(dist((X, Y), v) < .55 for v in gv) and not accepted('R6', X, Y): refbad.append((0, '%s, %s' % (at((X, Y)), name[n])))
 rule('R5', 'Ground gap beside the line', '%.2f +- 0.06 mm, away from pads' % G, ['FAIL']*len(gapbad)+['WARN']*okn['R5'], (max(gapbad)[1] if gapbad else 'ok')+''.join('; accepted: '+w for w in sorted(okd['R5'])), 'count = points every 0.1 mm')
+wide = []                                         # R17: wide pads on RF nets (connector launches) need the calculated gap too
+for p, bb in padbox:
+    if p.GetNetname() not in RF or min(bb.GetWidth(), bb.GetHeight()) < pn.FromMM(2*W): continue
+    (x0, x1, y0, y1), (cx, cy) = (U(bb.GetLeft()), U(bb.GetRight()), U(bb.GetTop()), U(bb.GetBottom())), P(p.GetPosition())
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        h = (x1-x0)/2 if dx else (y1-y0)/2; g = next((k*.02 for k in range(0, 101) if hasp(F, cx+dx*(h+k*.02), cy+dy*(h+k*.02))), 9)
+        if g < G-.06: wide.append((G-g, '%.2f mm at %s' % (g, p.GetParentFootprint().GetReference()+'.'+p.GetNumber())))
+rule('R17', 'Ground gap beside wide RF pads (connector launch)', '>= %.2f mm' % (G-.06), ['FAIL']*len(wide), max(wide)[1] if wide else 'ok')
 rule('R6', 'Unbroken ground on the next layer', 'no gap under the line or its ground slots', ['FAIL']*len(refbad)+['WARN']*okn['R6'], (refbad[0][1] if refbad else 'ok' + (', cut on purpose: ' + ', '.join(sorted(refcut)) if refcut else ''))+''.join('; accepted: '+w for w in sorted(okd['R6'])))
 # 6 ground via rows
 pitch, wide = [], []

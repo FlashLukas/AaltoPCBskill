@@ -29,6 +29,11 @@
 - Give symbol pins their electrical type (power_in for supply pins): linked footprint pads then carry it, and
   `scripts/amp_layout_check.py` can tell a supply pin from an input tied to a rail (CD-PWR pads have no types: U16/U19
   pin 10, tied comparator inputs, need `--skip`).
+- **Pin missing in a symbol = floating pad, and no KiCad check reports it.** ERC knows only the symbol, parity compares only what the
+  netlist names, DRC accepts a pad without a net. On the YIG ring board ground pin 4 of the attenuator was lost this way and even
+  the schematic review passed it. Compare every custom symbol with the datasheet's pin table (count and names). Then let the build
+  script stop on numbered pads without a net; `scripts/release_gate.py` (line `pads`) checks the same. Give unused pins a
+  no-connect pin in the symbol, so that they are known too.
 - Stock, lead time, lifecycle on the day (stock scout). Same-footprint substitutes; buy spares where a distributor is
   dropping a part. Mark every unchecked distributor number; the BOM has a "checked" column.
 - Milled boards: THT or large SMD; an SIP DC-DC beat an SMD one on both milling and stock (RFswitch).

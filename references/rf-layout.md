@@ -40,6 +40,7 @@ pad is already about that long), and a field simulation of the connector launch,
 | R12 | Neighbouring inductors at right angles | within 10 mm | [3]; distance own |
 | R13 | No floating copper near RF, no copper thieving by the fab | every piece has a via; write it in the fab notes | [3] |
 | R14 | Gain between two points of one board below the isolation, with margin | about 45 dB is the practical isolation of a small open board; from about 30 dB cascaded gain plan walls and shielded supplies | [1], [6]; 10 dB margin own |
+| R17 | Ground gap beside wide RF pads (connector launch) | not narrower than the line gap − 0.06 mm, unless calculated | own, found in review |
 | R15, R16 | Shield box or lid: first resonance above the band | f = 150 · √(1/a² + 1/b²) GHz, a and b in mm, ≥ 1.2 f_max | own (empty low box) |
 
 Not checked by the script, look at them:
@@ -97,6 +98,15 @@ a layout with square corners, all reported. The result is geometry, not a simula
 - **RF lines drawn first, supplies later:** the ground-via rows are already closed then. Place all lines, then generate the vias.
 - **Supply into a shield compartment:** bury it on a layer between two grounds, one branch per amplifier, and cross below the RF line
   only under unbroken ground.
+- **Clearance rule for fine-pitch pads that also catches the ground pour.** A KiCad rule such as "any pad, 0.15 mm" lets the pour
+  close in on the connector pads: 0.155 instead of 0.35 mm, 40 Ω instead of 48 Ω at the launch (2D calculation). Limit the rule to
+  pad against pad and track, not zones. The checker measures it as R17.
+- **With the wider gap the pour no longer reaches ground pins between RF pins.** Join every ground pin of a chip to its paddle with a
+  short track. That is also the shortest RF ground.
+- **Open vias in the paddles.** One amplifier paddle gets 0.085 mm³ of solder from the stencil, its six holes hold 0.29 mm³. Order
+  them filled and capped (IPC-4761 type VII), or keep the paste windows off the holes.
+- **Live parts beside a shield wall.** A wall 0.2 mm off its place, or its solder, shorts parts that sit 0.2 mm from the strip. Keep
+  0.5 mm between the bare strip and every pad or via that is not ground.
 
 ## Sources
 

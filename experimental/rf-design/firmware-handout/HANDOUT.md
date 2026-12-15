@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Board, revision | YIG Ising machine, ring RF electronics at 3.125 GHz, A3 study |
-| Netlist | `YIG_Ising_RingRF.net`, sha256 095d2cc65e7879f8 |
+| Netlist | `YIG_Ising_RingRF.net`, sha256 483bfa410cc5e309 |
 | Handout date, status | 15 December 2026, draft |
-| Hardware state | schematic, rough placement and RF lines only. **Not built, nothing measured.** RF levels, delays and losses are calculated or from datasheets |
+| Hardware state | schematic and routed board. **Not built, nothing measured.** RF levels, delays and losses are calculated or from datasheets |
 | Firmware owner, hardware owner | the lab; ask the person who gave you this folder |
 
 ## 1. Start here
@@ -295,3 +295,4 @@ Delay in test 9: 3.0 to 5.3 ns in the input resistor plus up to 4.6 ns in U10. A
 | Date | Board revision | What changed for the firmware |
 |---|---|---|
 | 15 December 2026 | A3 study | first version, after two cold reads by a separate agent |
+| 15 December 2026 | A3 study, routed | nothing. The netlist changed in one ground pin (U4 pin 4) |
