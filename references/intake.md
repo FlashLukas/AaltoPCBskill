@@ -90,7 +90,8 @@ contraction; outgassing (no resin prints in vacuum without checking); wiring cou
 cold load), thermal path to air at the stated temperature, energy paths for every stop (disable at full current,
 supply loss, open load), fuse DC voltage and interrupting rating.
 
-**Digital / MCU**: MCU or module, programming/debug interface, clock, USB, isolation, who writes the firmware.
+**Digital / MCU**: MCU or module, programming/debug interface, clock, USB, isolation, who writes the firmware (default:
+another Claude session, which gets the folder from `references/firmware-handout.md`).
 
 ## Outputs
 

@@ -1,0 +1,26 @@
+RF IN, from the delay line             -32.4 dBm
+after U1 coupler                       -33.5 dBm
+U3 input                               -34.6 dBm
+U5 input                               -24.3 dBm
+U7 input                                -8.9 dBm
+U7 output (paper's level, assumed)     +10.0 dBm
+RF OUT, to the delay line               +6.6 dBm
+TAP OUT                                 -1.8 dBm
+Loop gain with pump off: +10.6 dB at SW1 = 0 dB, +2.1 dB at 8.5 dB
+The pump lowers the gain by an unmeasured amount (estimate 3 to 10 dB)
+COUPLING IN for 8 dB below the pulse: -32.1 dBm, so 30 dB outside from TAP OUT; start with 40 dB
+Pump at U7 input: +1.8 dBm (REF +14 and +16); U7 input P1dB at 2f -0.5 dBm
+Pump off, 2 dB excess: loop limits itself, RF OUT about +16 dBm
+
+Pump detail: U13 in/out, U7 in: REF +14 (1.3466666666666656, 19.233333333333334, 1.7650000000000006); REF +16 (3.346666666666666, 19.233333333333334, 1.7650000000000006); REF +14 with datasheet worst losses (-2.5, 17.25, -1.2699999999999996)
+f0 leakage of the doubler at U7 input, REF +16, filters only: -103 dBm; signal there -8.9 dBm. Board isolation will dominate.
+2f at RF OUT about -17 dBm
+Noise figure from RF IN 3.9 dB, noise -92.3 dBm in 60 MHz, SNR 60 dB
+Misuse, RF OUT cabled to RF IN, SW1 at 0 dB, amplifiers at P1dB+1.5 = 19.8 dBm: U3 in +14.2, U5 in +17.6 (+13.6 at 4 dB), U7 in +14.4 dBm incl. pump (limit +16 continuous)
+U11 at 6.5 V in, 250 mA: 0.38 W, about +12 C (33 C/W)
+U11 at 6.5 V in, 360 mA: 0.54 W, about +18 C (33 C/W)
+U11 at 9.0 V in, 250 mA: 1.00 W, about +33 C (33 C/W)
+U11 at 9.0 V in, 360 mA: 1.44 W, about +48 C (33 C/W)
+Slots: 271 ns loop /4 = 68 ns, on 34 ns; /8 = 34 ns, on 17 ns; switch edge 16 ns
+Loop gain, pump off, SW1 = 0 dB, every part at its datasheet limit: +0.5 dB
+Board gain COUPLING IN to TAP OUT: +33.0 dB at SW1 = 0 dB, pump off (the outside path must lose more than this)

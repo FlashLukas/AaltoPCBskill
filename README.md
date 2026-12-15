@@ -71,7 +71,7 @@ collapse phases (one small board went 0→1→2→3→6/7→4/8 in a day), but e
 | 1 | Route decision | Mill on the Wegstr or fab at aivon / ALLPCB; hand-solder (stencil, hotplate, hot air) or PCBA; box by 3D print or CNC. Hand route: boards in parallel, guide page, jig. | designer proposes from the machine profile, owner decides | A decision row per route, with the rule set (milling or fab) |
 | 2 | Architecture and parts | Blocks, worst-case dissipation, energy paths, part choice (hand-solderable, stocked in Finland), pinouts against the exact orderable package, decoupling and filtering per block. | haiku stock scout, sonnet pinout extractor (two runs for ICs > 8 pins), sonnet calc / SPICE writer | Thermal budget closes at the worst corner; every pinout and stock checked |
 | 3 | Circuit as code | `design.py` generates netlist, BOM and KiCad schematic; never hand-edit generated files. | designer, sonnet script runner | Generator clean; schematic netlist = generator netlist |
-| 4 | Schematic review | Stage A: a full review against the checklists with quoted evidence. Every later revision gets a delta review. Blocker / Major go back to Phase 3. | fable / high (stage A), opus / high (deltas) | No open Blocker / Major; Minors fixed, documented or accepted |
+| 4 | Schematic review | Stage A: a full review against the checklists with quoted evidence. Every later revision gets a delta review. Blocker / Major go back to Phase 3. Boards driven by code: the firmware handout is written here, so another session can start on the firmware. | fable / high (stage A), opus / high (deltas) | No open Blocker / Major; Minors fixed, documented or accepted |
 | 5 | Mechanics first pass | Board outline, mounting holes, part heights, heatsink and box envelope, measured in Fusion / Inventor before anything is placed. | designer | Envelope numbers in the brief |
 | 6 | Placement | Amplifier-centred placement: feedback network at the op-amp pins, 100 nF at each supply pin, readable signal flow. `amp_layout_check.py` measures it. From here each phase starts in a fresh designer session. | designer, sonnet script runner | Placement plot and numbers shown to the owner; every flag fixed or reasoned |
 | 7 | Routing | Staged Freerouting runs and link fixing; heavy-current copper by rule. When the progress metric stops falling, the job climbs the ladder, then goes to the owner. | sonnet routing worker → opus → fable | 0 unconnected; power-path and sensitive-net checks clean |
@@ -225,6 +225,10 @@ The skill also covers RF boards up to 10 GHz:
 - **Layout rules:** bends, ground vias, launches, bias, shielding, each with its limit and source
   ([`references/rf-layout.md`](references/rf-layout.md)).
 - **Checker:** [`scripts/rf_layout_check.py`](scripts/rf_layout_check.py) measures those rules on the KiCad board file.
+- **Firmware handout:** a folder that another Claude session can use to write the firmware without seeing the hardware session: pin map
+  from the netlist, polarity, timing, states, limits, RF levels, test plan, unknowns
+  ([example](experimental/rf-design/firmware-handout/HANDOUT.md), [guide](references/firmware-handout.md)). It works for any board
+  driven by code. New: tested on two netlists and with a cold read by a separate agent, not yet used for real firmware.
 
 The example has a signal path at 3.1 GHz and a pump at 6.3 GHz. It is a rough placement with the 50 Ω lines drawn, not yet built or measured:
 [`experimental/rf-design`](experimental/rf-design/README.md).
@@ -238,13 +242,14 @@ Install: put this folder at `~/.claude/skills/aalto-pcb-skill/`. Entry point: `S
 | Path | Content |
 |---|---|
 | `SKILL.md` | Phases 0–12 with gates, subagent roster, hard rules |
-| `references/` | Intake, make-or-buy (machine profile), circuit as code, KiCad flow, analog layout, RF layout, review, enclosure, manufacturing, hand assembly (guide page, jig), commissioning manual, publishing the pages as claude.ai artifacts (a handout another session can follow), agents (roster, ledger, tuning log), lessons |
+| `references/` | Intake, make-or-buy (machine profile), circuit as code, KiCad flow, analog layout, RF layout, firmware handout, review, enclosure, manufacturing, hand assembly (guide page, jig), commissioning manual, publishing the pages as claude.ai artifacts (a handout another session can follow), agents (roster, ledger, tuning log), lessons |
 | `checklists.md` | Schematic, fault logic, RF, PCB (B1–B10), scenarios, release |
-| `templates/` | Project `CLAUDE.md`, brief, limits, decisions, findings, agent ledger |
+| `templates/` | Project `CLAUDE.md`, brief, limits, decisions, findings, agent ledger, firmware handout |
 | `scripts/run_watched.py` | Watchdog for long jobs (Freerouting, DRC, sims): status file, timeouts, tree kill, locks |
 | `scripts/release_gate.py` | DRC with parity on a copy, net classes vs build script, stale outputs, BOM MPNs, Gerber completeness |
 | `scripts/amp_layout_check.py` | Decoupling gaps per supply pin, sensitive-net length / vias / spread |
 | `scripts/rf_layout_check.py` | RF boards: bends, stubs, ground gap and reference plane, via rows, ground vias per part, shield resonance |
+| `scripts/firmware/` | Firmware handout: drafted from the KiCad netlist, updated and checked against it |
 | `scripts/via_in_pad.py` | Checklist B8: via drills touching SMD pads (FAIL), own-net rings near pads (Note) |
 | `scripts/token_audit.py` | Billed tokens and ~$ per subagent and per owner request from the session transcript, for the agent ledger |
 | `scripts/assembly/` | Hand assembly: board extract, part heights (kicad-cli STL), drafted step list, placement-guide page (artifact template), 3D-printed paste/placement jig with cam clamp (OpenSCAD); see `references/hand-assembly.md` |

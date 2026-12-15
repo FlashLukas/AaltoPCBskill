@@ -47,6 +47,11 @@ A6 Scenarios (below) with corner sets and case counts.
 - [ ] Single points: which single failure silently removes a protection; add a periodic test.
 - [ ] Model includes input clamps, sub-threshold FETs, one-way regulators with loads, comparator minimum supply.
 
+## Firmware handout (boards driven by code)
+
+- [ ] `scripts/firmware/firmware_handout.py --check` without FAIL; every floating pin explained or given a resistor.
+- [ ] Polarity, reset level, limits and who enforces each, every output in every state, unknowns listed; cold read done.
+
 ## RF additions
 
 - [ ] `scripts/rf_layout_check.py` run with `--expect`, no FAIL, each WARN reasoned; rules and limits in

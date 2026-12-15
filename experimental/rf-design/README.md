@@ -32,6 +32,7 @@ question was whether one board with catalogue parts could replace them.
 | 8. Placement | Coordinates in [place.py](scripts/place.py), board built by [build_pcb.py](scripts/build_pcb.py) | See the placement below |
 | 9. Matching | Typical S-parameters chained with the drawn line lengths ([match.py](scripts/match.py)) | See the results below |
 | 10. RF layout rules | Published guidance turned into rules with limits ([rf-layout.md](../../references/rf-layout.md)) and a checker for the board file ([rf_layout_check.py](../../scripts/rf_layout_check.py)) | No broken rule, 3 warnings ([rf_check.md](rf_check.md)) |
+| 11. Firmware handout | Folder for a separate Claude session that programs the spin clock | [firmware-handout](firmware-handout/HANDOUT.md): pin map, timing, states, limits, tests, unknowns |
 
 Schematic: [schematic.pdf](schematic.pdf)
 

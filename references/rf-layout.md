@@ -55,6 +55,11 @@ Not checked by the script, look at them:
 - **Opening in a shield wall for a line:** width a lets waves above 150 / a GHz through (a in mm, **own**); keep it ≤ 4 mm.
 - **Solder mask** over or off the line: decide once, the 50 Ω calculation has to match.
 
+## If code controls the board
+
+Switches, attenuators, synthesisers, pulse clocks: write the firmware handout for the session that programs them
+(`references/firmware-handout.md`, section "RF boards"). Filled example: `experimental/rf-design/firmware-handout/HANDOUT.md`.
+
 ## Order of work
 
 1. Stackup and line calculated, λ/20 written down, and the fab asked to confirm the impedance.
