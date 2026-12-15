@@ -10,6 +10,9 @@ and a commissioning manual. It includes RF board design up to 10 GHz, with its o
 The skill has been tested on more than 10 hybrid digital/analog projects in the NanoSpin laboratory. They range from
 laboratory cooling control and precision power amplifiers to low-noise op-amp designs and RF interfaces.
 
+> **Disclaimer:** the RF board design part (up to 10 GHz) has not been verified on a real board yet. All other parts of the
+> skill have been.
+
 - [The process at a glance](#the-process-at-a-glance)
 - [Worked example: one board from placement guide to commissioning](#worked-example-smalldet-rev-3g-three-boards-at-once)
 - [RF board design up to 10 GHz](#rf-board-design-up-to-10-ghz)
@@ -211,6 +214,9 @@ kept with the project. In the pictures, the values were typed in to show the col
 ![Commissioning page: rails with board B's +6 V out of limits, trimmer offsets](docs/img/sd_comm_rails.png)
 
 ## RF board design up to 10 GHz
+
+> **Not verified on a real board yet.** The rules come from published guidance and calculations. Simulate and measure
+> before you rely on them.
 
 The skill also covers RF boards up to 10 GHz:
 

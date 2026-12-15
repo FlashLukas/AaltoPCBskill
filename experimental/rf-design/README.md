@@ -1,6 +1,6 @@
 # Experimental: RF board design
 
-**Status: experimental.** This folder shows how far the skill's process carries over to a GHz board. The example has a
+**Status: experimental, RF design not verified on a real board yet.** This folder shows how far the skill's process carries over to a GHz board. The example has a
 checked schematic, a rough placement and drawn 50 Ω lines. It is not fully routed, not built and not measured, so read
 it as a record of the process and not as a proven design.
 

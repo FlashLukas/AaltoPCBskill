@@ -1,5 +1,8 @@
 # RF layout: lines, ground, bias, shielding
 
+**Not verified on a real board yet** (the other parts of the skill are). Tell the owner so when using these rules, and plan a
+test board or a measurement before relying on them.
+
 Read in Phase 2 (stackup, parts, shield), Phase 6 (placement) and Phase 8 (stage B) for any board with lines above about
 500 MHz. Measure with `scripts/rf_layout_check.py` and show the table; "0 DRC errors" and a good matching calculation say
 nothing about corners, via rows or stubs. The part's own datasheet and evaluation-board layout win over this file.
