@@ -15,7 +15,7 @@
 | R8 | Width between the two via rows | < lambda/4 = 6.3 mm | pass | ok |
 | R9 | Ground vias at every grounded RF or bias part | >= 2 within 0.75 mm of its pad | pass | ok |
 | R10 | Vias in the ground paddle of RF chips | <= 0.5 mm2 per via | pass | U4 9 vias, 0.47 mm2 each |
-| R11 | RF lines of different stages apart | no parallel run > lambda/20 within 2.7 mm | WARN 1 | C2.2 / L1.1 / U3.2 beside C3.2 / R2.1, 2.3 mm apart for 1.8 mm |
+| R11 | RF lines of different stages apart | no parallel run > lambda/20 within 2.7 mm | WARN 2 | C3.2 / R2.1 beside C2.2 / L1.1 / U3.2, 2.3 mm apart for 1.6 mm |
 | R12 | Neighbouring inductors at right angles | not parallel within 10 mm | pass | ok |
 | R13 | Every piece of top ground has a via | no floating copper | pass | 2 pieces, all tied |
 | R14 | Gain on the board against isolation without a shield | 45 dB isolation, 10 dB margin | WARN 1 | 49.6 dB gain, shield compartments planned (isolation figure: small boards, open) |

@@ -80,7 +80,7 @@ rules and the checker, which looks for exactly these things. On the board file:
 | Ground vias in total | 757 | 1021 |
 
 Full tables: [second round](rf_check_second.md), [current](rf_check.md). The three warnings left are the 8 via gaps, where a
-part or pad stands in the way; two lines leaving the switch side by side for 1.8 mm; and up to 49.6 dB of gain on one board,
+part or pad stands in the way; the two lines leaving the switch, side by side for up to 1.6 mm; and up to 49.6 dB of gain on one board,
 which needs the shield.
 
 All rounds: 0 electrical rule errors, the board matches the schematic, and no RF line is open. Full list:

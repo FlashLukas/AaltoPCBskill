@@ -30,7 +30,7 @@ for t in b.GetTracks():
 pads = [p for f in b.GetFootprints() for p in f.Pads()]
 for p in pads:
     if p.GetNetname() == a.gnd and p.GetAttribute() == pn.PAD_ATTRIB_PTH: gv.append(P(p.GetPosition()))
-RF = [n for n, l in trk.items() if n != a.gnd and (re.search(a.nets, n) if a.nets else any(abs(U(t.GetWidth())-W) < .01 for t in l))]
+RF = [n for n, l in sorted(trk.items()) if n != a.gnd and (re.search(a.nets, n) if a.nets else any(abs(U(t.GetWidth())-W) < .01 for t in l))]
 name = {n: ' / '.join(sorted({p.GetParentFootprint().GetReference()+'.'+p.GetNumber() for p in pads if p.GetNetname() == n})[:3]) for n in RF}
 rows = []
 def rule(k, title, limit, hits, worst, note=''): rows.append((k, title, limit, hits, worst, note))
@@ -53,7 +53,7 @@ def split(segs):                                  # cut straight tracks where an
             k = Seg.__new__(Seg); k.w, k.R, k.pts, k.L = s.w, None, [p, e], dist(p, e); out.append(k); p = e
     return out
 def chains(segs):
-    """Longest path through the net's copper, and the stubs left over."""
+    """Longest path through the net's copper (thin tracks count less), and the stubs left over."""
     nodes = []                                    # end points closer than 10 um are one node; slivers are dropped
     def key(p):
         for i, q in enumerate(nodes):
@@ -66,9 +66,10 @@ def chains(segs):
         nonlocal best
         if L > best[0]: best = (L, list(path))
         for m, s in adj[n]:
-            if id(s) not in seen: walk(m, seen | {id(s)}, L+s.L, path+[(n, s)])
+            if id(s) not in seen: walk(m, seen | {id(s)}, L+s.L*min(s.w, W), path+[(n, s)])
     for n in [n for n in adj if len(adj[n]) == 1] or list(adj): walk(n, frozenset(), 0, [])
     main = [s if key(s.pts[0]) == n else s.rev() for n, s in best[1]]
+    if main and main[0].pts[0] > main[-1].pts[-1]: main = [s.rev() for s in main[::-1]]   # same direction on every run
     return main, [s for s in segs if id(s) not in {id(x) for x in main}]
 NET = {n: chains(split([Seg(t) for t in trk[n]])) for n in RF}
 def walkpts(main, step=.1):                       # (s, point, unit tangent, width)
@@ -183,9 +184,11 @@ rule('R10', 'Vias in the ground paddle of RF chips', '<= 0.5 mm2 per via', ['FAI
 cp = []
 for i, n in enumerate(RF):
     for m in RF[i+1:]:
-        A, B = WP[n], WP[m]; close = [(dist(p, q), p, q) for _, p, _, _ in A[::3] for _, q, _, _ in B[::3] if dist(p, q) < 4*W+2*G]
+        A, B = [x[1] for x in WP[n]], [x[1] for x in WP[m]]; lim = 4*W+2*G
+        if not any(dist(p, q) < lim+.5 for p in A[::4] for q in B[::4]): continue
+        close = [(dist(p, q), p, q) for p in A for q in B if dist(p, q) < lim]
         if not close: continue
-        run = len({c[1] for c in close})*.3; d, p, q = min(close); mid = ((p[0]+q[0])/2, (p[1]+q[1])/2)
+        run = max(len({c[k] for c in close}) for k in (1, 2))*.1; d, p, q = min(close); mid = ((p[0]+q[0])/2, (p[1]+q[1])/2)
         shared = {x.GetParentFootprint().GetReference() for x in pads if x.GetNetname() == n} & {x.GetParentFootprint().GetReference() for x in pads if x.GetNetname() == m}
         if run > lam/20 and not shared: cp.append((run, '%s beside %s, %.1f mm apart for %.1f mm' % (name[n], name[m], d, run)))
 rule('R11', 'RF lines of different stages apart', 'no parallel run > lambda/20 within %.1f mm' % (4*W+2*G), ['WARN']*len(cp), max(cp)[1] if cp else 'ok')

@@ -9,7 +9,7 @@
 | R2 | Bend radius | >= 3 line widths = 1.50 mm | pass | all larger |
 | R3 | Line keeps its width; necks at pads are short | neck <= lambda/20 = 1.25 mm | pass | ok |
 | R4 | Stubs on RF lines | <= lambda/20 = 1.25 mm | pass | none |
-| R5 | Ground gap beside the line | 0.35 +- 0.06 mm, away from pads | FAIL 40 | no ground within 2 mm at (98.7, 35.3), R3.1 / U8.5 (count = points every 0.1 mm) |
+| R5 | Ground gap beside the line | 0.35 +- 0.06 mm, away from pads | FAIL 41 | no ground within 2 mm at (98.7, 35.3), R3.1 / U8.5 (count = points every 0.1 mm) |
 | R6 | Unbroken ground on the next layer | no gap under the line or its ground slots | pass | ok, cut on purpose: launch J1, launch J2, launch J3, launch J5, launch J6 |
 | R7 | Ground via row on both sides of the line | pitch <= lambda/20 = 1.25 mm | FAIL 11, WARN 117 | 4.19 mm near (69.5, 26.7), AT2.5 / U6.12 |
 | R8 | Width between the two via rows | < lambda/4 = 6.3 mm | pass | ok |
