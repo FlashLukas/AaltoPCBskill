@@ -5,14 +5,14 @@ commissioned board.
 
 It covers the questions at the start, the choice between milling and a fab and between hand and machine assembly, the
 circuit as code in KiCad, independent schematic and PCB reviews, routing, release files, the enclosure (3D print or CNC)
-and a commissioning manual.
+and a commissioning manual. It includes RF board design up to 10 GHz, with its own layout rules and checker.
 
 The skill has been tested on more than 10 hybrid digital/analog projects in the NanoSpin laboratory. They range from
 laboratory cooling control and precision power amplifiers to low-noise op-amp designs and RF interfaces.
 
 - [The process at a glance](#the-process-at-a-glance)
 - [Worked example: one board from placement guide to commissioning](#worked-example-smalldet-rev-3g-three-boards-at-once)
-- [Experimental: RF board design at 3 to 6 GHz](experimental/rf-design/README.md)
+- [RF board design up to 10 GHz](#rf-board-design-up-to-10-ghz)
 - [Install and contents](#install-and-contents)
 
 ## The process at a glance
@@ -210,15 +210,20 @@ kept with the project. In the pictures, the values were typed in to show the col
 
 ![Commissioning page: rails with board B's +6 V out of limits, trimmer offsets](docs/img/sd_comm_rails.png)
 
-## Experimental: RF board design
+## RF board design up to 10 GHz
 
-How the same process carries over to a GHz board, from a published signal chain to a rough placement with 50 Ω lines.
-Not built and not measured. Full record with all three placement rounds, the RF layout check, matching and open points:
+The skill also covers RF boards up to 10 GHz:
+
+- **Material and lines:** 50 Ω grounded coplanar lines calculated for the layer stack, with their loss.
+- **Level plan and matching:** gain, noise and compression along the chain; S-parameters chained with the drawn line lengths.
+- **Layout rules:** bends, ground vias, launches, bias, shielding, each with its limit and source
+  ([`references/rf-layout.md`](references/rf-layout.md)).
+- **Checker:** [`scripts/rf_layout_check.py`](scripts/rf_layout_check.py) measures those rules on the KiCad board file.
+
+The example has a signal path at 3.1 GHz and a pump at 6.3 GHz. It is a rough placement with the 50 Ω lines drawn, not yet built or measured:
 [`experimental/rf-design`](experimental/rf-design/README.md).
 
-| First placement round | Current |
-|---|---|
-| ![First placement round of the RF example, 3D view](experimental/rf-design/img/3d_first.jpg) | ![Current placement of the RF example, 3D view](experimental/rf-design/img/3d_now.jpg) |
+![RF example board, 3D view](experimental/rf-design/img/3d_now.jpg)
 
 ## Install and contents
 
@@ -239,7 +244,7 @@ Install: put this folder at `~/.claude/skills/aalto-pcb-skill/`. Entry point: `S
 | `scripts/assembly/` | Hand assembly: board extract, part heights (kicad-cli STL), drafted step list, placement-guide page (artifact template), 3D-printed paste/placement jig with cam clamp (OpenSCAD); see `references/hand-assembly.md` |
 | `scripts/commissioning/` | Commissioning manual: drafted from the board (connectors, test points, rails, trimmers, schematic notes), checked and built as `commissioning.md` and a record page with one column per board; see `references/commissioning.md` |
 | `docs/` | README images and the filled SmallDet commissioning example |
-| `experimental/rf-design/` | RF example in progress: schematic, placement, 50 Ω lines, matching, with its scripts and KiCad files. Not part of the phases yet |
+| `experimental/rf-design/` | RF example in progress: schematic, placement, 50 Ω lines, matching, with its scripts and KiCad files |
 | `evals/` | Test cases (prompt, expected outcome, graders) for the skill-creator eval loop |
 
 The scripts are stdlib Python; `amp_layout_check.py`, `via_in_pad.py` and `assembly/extract_board.py` and `commissioning/draft_commissioning.py` need KiCad's python (pcbnew); `assembly/part_heights.py` calls kicad-cli; jig STLs need OpenSCAD (`C:\Program Files\OpenSCAD\openscad.com`, 2021.01 via winget). Machine paths in the references

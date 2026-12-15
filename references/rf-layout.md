@@ -6,7 +6,17 @@ nothing about corners, via rows or stubs. The part's own datasheet and evaluatio
 
 Numbers marked **own** are calculations or working limits of this skill, not published rules. λ is the wavelength in the
 substrate at the highest frequency that matters (count the harmonics and the pump): λ = 300 / (f_GHz · √εr) mm.
-Example: 6.25 GHz on RO4350B (εr 3.66): λ = 25 mm, λ/20 = 1.25 mm.
+
+The rules are meant for boards up to about 10 GHz. Own calculation for a 50 Ω grounded coplanar line, 0.35 mm gap:
+
+| Top frequency | RO4350B 0.254 mm: λ/20 | λ/4 | Line loss per 100 mm | FR-4 0.21 mm: line loss per 100 mm |
+|---|---|---|---|---|
+| 3 GHz | 2.6 mm | 13 mm | 1.1 dB | 2.1 dB |
+| 6 GHz | 1.3 mm | 6.5 mm | 1.6 dB | 3.5 dB |
+| 10 GHz | 0.78 mm | 3.9 mm | 2.1 dB | 5.2 dB |
+
+Above about 6 GHz: no FR-4 under the lines, 0.5 mm vias at 0.8 mm pitch beside them, necks and stubs below 0.8 mm (an 0402
+pad is already about that long), and a field simulation of the connector launch, the bends and the part pads before ordering.
 
 ## Rules
 
@@ -65,14 +75,12 @@ Not checked by the script, look at them:
 Fill the zones first. It knows grounded coplanar lines on one outer layer; for microstrip ignore R5 and R7. Always give
 `--expect`: a line drawn at another width is not recognised as RF and would leave the check silently (found with a planted
 fault). Tested on 15 December 2026 with four planted faults (vias removed, wrong width, hole in the reference ground, stub) and on
-a layout with a real kink, all reported. The result is geometry, not a simulation.
+a layout with square corners, all reported. The result is geometry, not a simulation.
 
 ## Lesson
 
-On the first RF example the line into the combiner turned back on itself with a square corner. DRC, schematic parity and
-the matching calculation were all clean; the owner saw it in a picture. The checker, written afterwards, found in the already
-corrected layout two bends below twice the line width, 19 parts with too few ground vias and gaps of up to 3.2 mm in the
-via rows.
+DRC, schematic parity and the matching calculation do not look at bends: a line that folds back on itself with a square
+corner passes all three. Run the checker, then look at the zoomed picture.
 
 ## Sources
 

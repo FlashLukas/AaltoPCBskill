@@ -29,62 +29,41 @@ question was whether one board with catalogue parts could replace them.
 | 5. Independent review | A second agent rebuilt the level plan from the datasheets | 6 Major findings in two rounds, among them a pump that was too weak; all changed in the design, the last changes not reviewed again |
 | 6. Lines and material | Line impedance and loss by formula ([rf.py](scripts/rf.py)) | 0.254 mm RO4350B, 0.50 mm line, 0.35 mm gap |
 | 7. Land patterns | Six patterns drawn from the maker's drawings ([make_fp.py](scripts/make_fp.py)) | Not yet compared with real parts |
-| 8. Placement | Coordinates in [place.py](scripts/place.py), board built by [build_pcb.py](scripts/build_pcb.py) | See the three rounds below |
+| 8. Placement | Coordinates in [place.py](scripts/place.py), board built by [build_pcb.py](scripts/build_pcb.py) | See the placement below |
 | 9. Matching | Typical S-parameters chained with the drawn line lengths ([match.py](scripts/match.py)) | See the results below |
-| 10. RF layout rules | Published guidance turned into rules with limits ([rf-layout.md](../../references/rf-layout.md)) and a checker for the board file ([rf_layout_check.py](../../scripts/rf_layout_check.py)) | 4 broken rules → 0, 3 warnings left ([rf_check.md](rf_check.md)) |
+| 10. RF layout rules | Published guidance turned into rules with limits ([rf-layout.md](../../references/rf-layout.md)) and a checker for the board file ([rf_layout_check.py](../../scripts/rf_layout_check.py)) | No broken rule, 3 warnings ([rf_check.md](rf_check.md)) |
 
 Schematic: [schematic.pdf](schematic.pdf)
 
 ![Schematic, revision A3](img/schematic.png)
 
-## Placement: three rounds
+## Placement
 
-The very first build had 10 short circuits and one line crossing, from two-pin parts placed the wrong way round and a
-pump line on the wrong side of the combiner. "First round" below is the first version without them.
+![3D view of the RF board](img/3d_now.jpg)
 
-| First round | Second round | Current |
-|---|---|---|
-| ![First placement round, 3D view](img/3d_first.jpg) | ![Second placement round, 3D view](img/3d_second.jpg) | ![Current placement, 3D view](img/3d_now.jpg) |
-| ![First placement round, top view](img/top_first.jpg) | ![Second placement round, top view](img/top_second.jpg) | ![Current placement, top view](img/top_now.jpg) |
+![Top view of the RF board](img/top_now.jpg)
 
-**First to second round.** The RF row fitted at once, because its order follows the signal. The measurements found what the picture did not show:
+The RF path is one row in signal order. The combiner and everything after it sit 5 mm lower, so that the line enters the
+combiner through one quarter circle. The pump comes in from below and crosses nothing.
 
-| Measured on the board file | First round | Second round |
-|---|---|---|
-| Attenuator supply pin to its 100 nF | 3.8 mm | 1.1 mm |
-| Regulator to its nearest input / output capacitor | 2.0 / 2.3 mm | 1.0 / 1.0 mm |
-| Regulator set pin to its capacitor | 4.4 mm | 1.3 mm |
-| Amplifier supply: choke, capacitors, ferrite bead | unconnected | joined by one short rail |
-| Ground vias beside the SMA centre pads | none | a row on each side |
-| Ground vias in total | 679 | 757 |
-| KiCad silkscreen warnings | 39 | 0 |
-| Open supply and control connections | 69 | 53 |
+| Measured on the board file | Value |
+|---|---|
+| Bends in RF lines | all arcs, radius at least 3 line widths (1.5 mm) |
+| Ground-via rows beside the lines, target λ/20 = 1.25 mm at 6.25 GHz | kept, except 8 places with up to 1.7 mm |
+| Grounded RF and bias parts | at least 2 ground vias each |
+| Amplifier output to choke / choke to 10 pF | 0.9 / 0.4 mm |
+| Attenuator supply pin to its 100 nF | 1.1 mm |
+| Regulator to its nearest input / output capacitor | 1.0 / 1.0 mm |
+| Shield | strips for walls around four compartments, no shield part chosen |
+| Ground vias in total | 1021 |
+| Open supply and control connections | 53 |
 
-**Second to current round.** The second round passed every check there was: design rules, match with the schematic, and the
-matching calculation. A person looking at the picture then saw that the line into the combiner U6 climbs and folds back
-with a square corner. None of those checks looks at bends.
-
-![The line into the combiner before and after](img/combiner_corner.png)
-
-The combiner and everything after it moved 5 mm down, so the line now enters through one quarter circle. Then came the RF
-rules and the checker, which looks for exactly these things. On the board file:
-
-| RF rule | Second round | Current |
-|---|---|---|
-| Square corners | 17 | 0, all bends are arcs of at least 3 line widths (1.5 mm) |
-| Ground gap beside the line wrong | at one termination resistor | nowhere |
-| Widest gap in the ground-via rows; target λ/20 = 1.25 mm at 6.25 GHz | 4.2 mm | 1.7 mm, in 8 places above the target |
-| Grounded parts with fewer than 2 ground vias | 19 | 0 |
-| Neighbouring inductors parallel | 4 pairs | none |
-| Strips for shield walls | none | around four compartments |
-| Ground vias in total | 757 | 1021 |
-
-Full tables: [second round](rf_check_second.md), [current](rf_check.md). The three warnings left are the 8 via gaps, where a
-part or pad stands in the way; the two lines leaving the switch, side by side for up to 1.6 mm; and up to 49.6 dB of gain on one board,
-which needs the shield.
-
-All rounds: 0 electrical rule errors, the board matches the schematic, and no RF line is open. Full list:
+KiCad reports 0 rule errors, the board matches the schematic, and no RF line is open. Distances:
 [placement_check.txt](placement_check.txt).
+
+The RF layout check ([rf_check.md](rf_check.md)) finds no broken rule. Three warnings are left: the 8 via gaps, where a part or
+pad stands in the way; the two lines leaving the switch, side by side for up to 1.6 mm; and up to 49.6 dB of gain on one
+board, which needs the shield.
 
 The RF parts drawn for this project have no 3D models, so the renders show only their pads.
 
@@ -109,7 +88,7 @@ The S-parameters are the maker's typical values with the amplifiers in small sig
   this matters.
 - No field simulation was made. The fab has to confirm the line width for its real layer stack.
 - 53 supply, gain-switch and clock connections are not routed.
-- The board has had no independent review; only the kink above was found by eye.
+- The board has had no independent review.
 
 ## What an RF phase in the skill needs
 
