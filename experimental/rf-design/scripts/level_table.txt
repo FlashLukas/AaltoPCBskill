@@ -1,0 +1,13 @@
+RF IN, from the delay line             -32.4 dBm
+after U1 coupler                       -33.5 dBm
+U3 input                               -34.6 dBm
+U5 input                               -24.3 dBm
+U7 input                                -8.9 dBm
+U7 output (paper's level, assumed)     +10.0 dBm
+RF OUT, to the delay line               +6.6 dBm
+TAP OUT                                 -1.8 dBm
+Loop gain with pump off: +10.6 dB at SW1 = 0 dB, +2.1 dB at 8.5 dB
+The pump lowers the gain by an unmeasured amount (estimate 3 to 10 dB)
+COUPLING IN for 8 dB below the pulse: -32.1 dBm, so 30 dB outside from TAP OUT; start with 40 dB
+Pump at U7 input: +1.8 dBm (REF +14 and +16); U7 input P1dB at 2f -0.5 dBm
+Pump off, 2 dB excess: loop limits itself, RF OUT about +16 dBm

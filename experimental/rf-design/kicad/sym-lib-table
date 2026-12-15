@@ -1,0 +1,2 @@
+(sym_lib_table (version 7)
+ (lib (name "YIG_Ising_RingRF")(type "KiCad")(uri "${KIPRJMOD}/YIG_Ising_RingRF.kicad_sym")(options "")(descr "")))

@@ -1,9 +1,19 @@
 # AaltoPCBskill (Claude Code skill `aalto-pcb-skill`)
 
-A Claude Code skill for taking a lab electronics board (RF, precision analog, power, logic) from "what should it do"
-to a reviewed, built and boxed board: intake questions, mill-or-fab and solder-or-PCBA decisions, circuit as code in
-KiCad, independent schematic and PCB reviews on tiered models, routing with escalation, release packs, and an enclosure
-(3D print or CNC). Built from the RFswitch_Supply and CD-PWR projects.
+A Claude Code skill that takes a lab electronics board from "what should it do" to a reviewed, built, boxed and
+commissioned board.
+
+It covers the questions at the start, the choice between milling and a fab and between hand and machine assembly, the
+circuit as code in KiCad, independent schematic and PCB reviews, routing, release files, the enclosure (3D print or CNC)
+and a commissioning manual.
+
+The skill has been tested on more than 10 hybrid digital/analog projects in the NanoSpin laboratory. They range from
+laboratory cooling control and precision power amplifiers to low-noise op-amp designs and RF interfaces.
+
+- [The process at a glance](#the-process-at-a-glance)
+- [Worked example: one board from placement guide to commissioning](#worked-example-smalldet-rev-3g-three-boards-at-once)
+- [Experimental: RF board design at 3 to 6 GHz](experimental/rf-design/README.md)
+- [Install and contents](#install-and-contents)
 
 ## The process at a glance
 
@@ -48,7 +58,7 @@ flowchart TD
 
 Yellow: the owner decides or acts. Blue: the designer (main session) with worker subagents. Purple: independent
 reviews on higher-tier models. Green: release outputs, prepared by Claude, never uploaded or ordered by it. Small boards
-collapse phases (RFswitch went 0→1→2→3→6/7→4/8 in a day), but every gate stays.
+collapse phases (one small board went 0→1→2→3→6/7→4/8 in a day), but every gate stays.
 
 ### The phases
 
@@ -200,6 +210,16 @@ kept with the project. In the pictures, the values were typed in to show the col
 
 ![Commissioning page: rails with board B's +6 V out of limits, trimmer offsets](docs/img/sd_comm_rails.png)
 
+## Experimental: RF board design
+
+How the same process carries over to a GHz board, from a published signal chain to a rough placement with 50 Ω lines.
+Not built and not measured. Full record with both placement rounds, matching and open points:
+[`experimental/rf-design`](experimental/rf-design/README.md).
+
+| First placement round | Current |
+|---|---|
+| ![First placement round of the RF example, 3D view](experimental/rf-design/img/3d_first.jpg) | ![Current placement of the RF example, 3D view](experimental/rf-design/img/3d_now.jpg) |
+
 ## Install and contents
 
 Install: put this folder at `~/.claude/skills/aalto-pcb-skill/`. Entry point: `SKILL.md`.
@@ -218,6 +238,7 @@ Install: put this folder at `~/.claude/skills/aalto-pcb-skill/`. Entry point: `S
 | `scripts/assembly/` | Hand assembly: board extract, part heights (kicad-cli STL), drafted step list, placement-guide page (artifact template), 3D-printed paste/placement jig with cam clamp (OpenSCAD); see `references/hand-assembly.md` |
 | `scripts/commissioning/` | Commissioning manual: drafted from the board (connectors, test points, rails, trimmers, schematic notes), checked and built as `commissioning.md` and a record page with one column per board; see `references/commissioning.md` |
 | `docs/` | README images and the filled SmallDet commissioning example |
+| `experimental/rf-design/` | RF example in progress: schematic, placement, 50 Ω lines, matching, with its scripts and KiCad files. Not part of the phases yet |
 | `evals/` | Test cases (prompt, expected outcome, graders) for the skill-creator eval loop |
 
 The scripts are stdlib Python; `amp_layout_check.py`, `via_in_pad.py` and `assembly/extract_board.py` and `commissioning/draft_commissioning.py` need KiCad's python (pcbnew); `assembly/part_heights.py` calls kicad-cli; jig STLs need OpenSCAD (`C:\Program Files\OpenSCAD\openscad.com`, 2021.01 via winget). Machine paths in the references
@@ -225,5 +246,5 @@ are the owner's Windows setup.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The SmallDet, CD-PWR, RACKs and RFswitch material is shown as worked examples from
-the owner's lab boards; the AI costs quoted in the references are what those projects were billed.
+MIT, see [LICENSE](LICENSE). The boards shown are worked examples from the owner's
+lab; the AI costs quoted in the references are what those projects were billed.

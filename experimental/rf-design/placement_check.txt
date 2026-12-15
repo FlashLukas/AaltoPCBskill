@@ -1,0 +1,16 @@
+Amplifier supply: pad to pad, mm (same net)
+  U3: output to choke L2 0.86; choke to C5 0.40, C6 1.64, C7 3.12
+  U5: output to choke L4 0.86; choke to C11 0.40, C12 1.64, C13 3.12
+  U7: output to choke L6 0.86; choke to C15 0.40, C16 1.64, C17 3.12
+  U13: output to choke L8 0.86; choke to C29 0.40, C30 1.64, C31 3.12
+Input shunt inductor to amplifier pin: L1 0.86, L3 0.86, L5 0.86, L7 0.86
+Decoupling of the other chips, nearest same-net pad:
+  U2: C18 1.56
+  U4: C8 1.12, C9 1.16
+  U10: C19 0.73
+  U11: C20 4.0, C32 1.0, C21 1.0, C22 3.8, C23 6.6, C24 1.3
+  U12: C25 2.48, C26 2.71
+RF nets with an open connection: none
+open DC connections per net: {'+5V': 12, '+3.3V': 11, 'Net-(D1-A)': 7, 'Net-(U11-SET)': 2, '/ATT16': 2, '/ATT8': 2, '/ATT4': 2, '/ATT2': 2, '/ATT1': 2, '/ATT0.5': 2, 'Net-(J4-In)': 2, 'Net-(D1-K)': 1, 'Net-(R8-Pad2)': 1, 'Net-(R9-Pad1)': 1, 'Net-(U2-CTRL)': 1, 'Net-(U4-16)': 1, 'Net-(D2-A)': 1, 'Net-(U4-N/C)': 1}
+gap from line edge to ground at line centres, mm: count {0.35: 29, 0.65: 1}
+farthest ground via from a line, mm: [(1.8711297556556563, 'Net-(FL2-OUT)', 94.6, 30.0), (1.6262115483540238, 'Net-(J2-In)', 3.6, 41.0), (1.6196913286178918, 'Net-(J1-In)', 4.6, 24.9), (1.6184871622735921, 'Net-(J3-In)', 120.3, 55.0)]

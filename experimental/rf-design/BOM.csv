@@ -1,0 +1,35 @@
+﻿Qty;References;Value;MPN;Distributor;Order no.;Status 2026-12-15;Footprint or land pattern;Fit
+6;J1 J2 J3 J4 J5 J6;SMA edge jack;132289;Mouser;523-132289;in stock 10.6k;Connector_Coaxial:SMA_Amphenol_132289_EdgeMount;fit
+2;U1 U8;BDCA1-10-40+;BDCA1-10-40+;Mouser;139-BDCA1-10-40+;in stock 1184;YIG_Ising_RingRF:DZ944;fit
+4;R1 R2 R9 R3;49R9;CRCW040249R9FKED;Mouser;71-CRCW0402-49.9-E3;in stock 2.9M;Resistor_SMD:R_0402_1005Metric;fit
+3;C1 C3 C2;47p;GRM1555C1H470JA01D;Mouser;81-GRM1555C1H470JA1D;in stock 978k;Capacitor_SMD:C_0402_1005Metric;fit
+1;U2;M3SWA-2-50DRA+;M3SWA-2-50DRA+;Mouser;139-M3SWA-2-50DRA+;in stock 423;YIG_Ising_RingRF:DL805;fit
+4;C18 C19 C8 C9;100n;C0603C104K5RACTU;Farnell;1288255;in stock 5.6M;Capacitor_SMD:C_0603_1608Metric;fit
+3;R6 R4 R5;10k;RC0603FR-0710KL;Mouser;603-RC0603FR-0710KL;in stock 4.5M;Resistor_SMD:R_0603_1608Metric;fit
+2;R8 R11;1k;RC0603FR-071KL;Mouser;603-RC0603FR-071KL;in stock 3.4M;Resistor_SMD:R_0603_1608Metric;fit
+1;U10;SN74LVC1G17DBVR;SN74LVC1G17DBVR;Mouser;595-SN74LVC1G17DBVR;in stock 2041;Package_TO_SOT_SMD:SOT-23-5;fit
+4;U3 U5 U7 U13;PMA3-83LN+;PMA3-83LN+;Mouser;139-PMA3-83LN;in stock 6.6k;YIG_Ising_RingRF:DQ1225;fit
+4;L1 L3 L5 L7;18nH;LQG15HS18NJ02D;Mouser;81-LQG15HS18NJ02D;in stock 1.0M;Inductor_SMD:L_0402_1005Metric;fit
+4;L2 L4 L6 L8;39nH;LQW15AN39NJ00D;Farnell;2840162;"in stock 8.5k; replaces 0402CS-39NXGLW (obsolete at Mouser)";Inductor_SMD:L_0402_1005Metric;fit
+4;FB1 FB2 FB3 FB4;120R;BLM18PG121SN1D;Farnell;see web shop;in stock 106k;Inductor_SMD:L_0603_1608Metric;fit
+4;C5 C11 C15 C29;10p;GJM1555C1H100JB01D;Mouser;81-GJM1555C1H100JB01;in stock 107k;Capacitor_SMD:C_0402_1005Metric;fit
+4;C6 C12 C16 C30;10n;GRM155R71E103KA01D;Farnell;4326795;in stock 305k;Capacitor_SMD:C_0402_1005Metric;fit
+7;C7 C13 C17 C31 C24 C25 C26;4u7;GRM21BR61E475KA12L;Farnell;see web shop;in stock 870;Capacitor_SMD:C_0805_2012Metric;fit
+5;C4 C10 C14 C27 C28;100p;GRM1555C1H101JA01D;Mouser;81-GRM1555C1H101JA1D;in stock 612k;Capacitor_SMD:C_0402_1005Metric;fit
+1;AT1;0 dB;YAT-0A+;Mini-Circuits;YAT-0A+;"maker >20k (min. 20 pcs); its page also shows 15.3k at distributors";YIG_Ising_RingRF:MC1630;fit
+1;U4;DAT-31R5A-PP+;DAT-31R5A-PP+;Mouser;139-DAT-31R5A-PP+;in stock 215;YIG_Ising_RingRF:DG983-2;fit
+1;SW1;loop gain;A6S-6104-H;Mouser;653-A6S-6104-H;in stock 108;Button_Switch_SMD:SW_DIP_SPSTx06_Slide_Omron_A6S-610x_W8.9mm_P2.54mm;fit
+1;RN1;6x10k;4607X-101-103LF;Mouser;652-4607X-1LF-10K;in stock 735;Resistor_THT:R_Array_SIP7;fit
+2;AT2 AT3;2 dB;YAT-2A+;Mini-Circuits;YAT-2A+;"maker >20k (min. 20 pcs); its page also shows 1178 at distributors";YIG_Ising_RingRF:MC1630;fit
+1;U6;EP2C+;EP2C+;Mouser;139-EP2C;in stock 7.7k;YIG_Ising_RingRF:DG1847;fit
+1;FL2;LFCN-3800+;LFCN-3800+;Mouser;139-LFCN-3800;in stock 7.1k;Filter:Filter_Mini-Circuits_FV1206;fit
+1;U9;CY2-143+;CY2-143+;Mouser;139-CY2-143+;in stock 5140;YIG_Ising_RingRF:DG1847;fit
+2;FL1 FL3;HFCN-5500+;HFCN-5500+;Mouser;139-HFCN-5500;in stock 2012;Filter:Filter_Mini-Circuits_FV1206-1;fit
+1;AT4;12 dB;YAT-12A+;Mini-Circuits;YAT-12A+;"maker >20k (min. 20 pcs); its page also shows 5.1k at distributors";YIG_Ising_RingRF:MC1630;fit
+1;J7;6.5-9 V DC;1715721;Mouser;651-1715721;in stock 8.5k;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;fit
+5;C20 C32 C21 C22 C23;10u;GRM21BR61E106KA73L;Mouser;81-GRM21BR61E106KA3L;in stock 7.6M;Capacitor_SMD:C_0805_2012Metric;fit
+1;U11;LT3045EMSE;LT3045EMSE#PBF;Farnell;4027547;in stock 1311;Package_SO:MSOP-12-1EP_3x4.039mm_P0.65mm_EP1.651x2.845mm;fit
+1;D1;1N4148W;1N4148W-7-F;Mouser;621-1N4148W-F;"NOT in stock (on order); any SOD-123 1N4148W";Diode_SMD:D_SOD-123;fit
+1;R10;49k9;RC0603FR-0749K9L;Farnell;3495856;in stock 527k;Resistor_SMD:R_0603_1608Metric;fit
+1;U12;MCP1700T-3302E;MCP1700T-3302E/TT;Mouser;579-MCP1700T3302E/TT;in stock 102k;Package_TO_SOT_SMD:SOT-23;fit
+1;D2;green;150080GS75000;Mouser;710-150080GS75000;in stock 173k;LED_SMD:LED_0805_2012Metric;fit

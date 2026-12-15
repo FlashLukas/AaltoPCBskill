@@ -1,0 +1,3 @@
+(version 1)
+(rule "QFN pads, 0.5 mm pitch" (constraint clearance (min 0.15mm)) (condition "A.Type == 'Pad' || B.Type == 'Pad'"))
+(rule "edge launch connectors" (constraint edge_clearance (min -1mm)) (condition "A.memberOfFootprint('J*')"))
