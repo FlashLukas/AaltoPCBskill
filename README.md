@@ -261,6 +261,11 @@ Install: put this folder at `~/.claude/skills/aalto-pcb-skill/`. Entry point: `S
 The scripts are stdlib Python; `amp_layout_check.py`, `via_in_pad.py` and `assembly/extract_board.py` and `commissioning/draft_commissioning.py` need KiCad's python (pcbnew); `assembly/part_heights.py` calls kicad-cli; jig STLs need OpenSCAD (`C:\Program Files\OpenSCAD\openscad.com`, 2021.01 via winget). Machine paths in the references
 are the owner's Windows setup.
 
+## Acknowledgments
+
+This work was supported by the Research Council of Finland (formerly the Academy
+of Finland), fellowship project no. 376211.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). The boards shown are worked examples from the owner's
