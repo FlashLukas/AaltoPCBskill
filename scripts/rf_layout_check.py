@@ -4,6 +4,7 @@ Run with KiCad's python, zones filled and saved:
   python rf_layout_check.py board.kicad_pcb --width 0.50 --gap 0.35 --er 3.66 --fmax 6.25 --expect 32 [--gain 49.6] [--box 24x26] [--out report.md]
 
 RF nets are the nets with a track of --width on --layer, or those given with --nets (regular expression on the net name).
+--dc names supply and control nets that happen to use the same width; --expect then still catches an RF net named there by mistake.
 --er is the substrate permittivity (not the effective one), --fmax the highest frequency that matters (harmonics of a pump count).
 FAIL breaks a rule, WARN needs a reason in the placement note, INFO is for the reader. Exit code 1 if any FAIL.
 It does not replace a field simulation, and it cannot see the parts' own data (self-resonance, stability).
@@ -15,7 +16,7 @@ U = pn.ToMM
 ap = argparse.ArgumentParser()
 ap.add_argument('board'); ap.add_argument('--width', type=float, required=True); ap.add_argument('--gap', type=float, required=True)
 ap.add_argument('--er', type=float, required=True); ap.add_argument('--fmax', type=float, required=True, help='GHz')
-ap.add_argument('--expect', type=int, help='number of RF nets in the schematic; a line drawn at a wrong width is otherwise not recognised'); ap.add_argument('--nets'); ap.add_argument('--layer', default='F.Cu'); ap.add_argument('--ref', default='In1.Cu'); ap.add_argument('--gnd', default='GND')
+ap.add_argument('--expect', type=int, help='number of RF nets in the schematic; a line drawn at a wrong width is otherwise not recognised'); ap.add_argument('--nets'); ap.add_argument('--accept', action='append', default=[], help='X,Y,R:reason - R5 and R6 hits within R mm of X,Y become a WARN with that reason; repeat');  ap.add_argument('--dc', help='regular expression: supply and control nets, never RF even if a track has the RF width'); ap.add_argument('--layer', default='F.Cu'); ap.add_argument('--ref', default='In1.Cu'); ap.add_argument('--gnd', default='GND')
 ap.add_argument('--gain', type=float, help='largest RF gain between an input and an output of the board, dB'); ap.add_argument('--isolation', type=float, default=45)
 ap.add_argument('--box', action='append', default=[], help='inner size of a shield compartment, AxB mm; repeat'); ap.add_argument('--list', action='store_true', help='print every hit of R7'); ap.add_argument('--out')
 a = ap.parse_args()
@@ -30,7 +31,8 @@ for t in b.GetTracks():
 pads = [p for f in b.GetFootprints() for p in f.Pads()]
 for p in pads:
     if p.GetNetname() == a.gnd and p.GetAttribute() == pn.PAD_ATTRIB_PTH: gv.append(P(p.GetPosition()))
-RF = [n for n, l in sorted(trk.items()) if n != a.gnd and (re.search(a.nets, n) if a.nets else any(abs(U(t.GetWidth())-W) < .01 for t in l))]
+DC = {n for n in trk if a.dc and re.search(a.dc, n)}
+RF = [n for n, l in sorted(trk.items()) if n != a.gnd and n not in DC and (re.search(a.nets, n) if a.nets else any(abs(U(t.GetWidth())-W) < .01 for t in l))]
 name = {n: ' / '.join(sorted({p.GetParentFootprint().GetReference()+'.'+p.GetNumber() for p in pads if p.GetNetname() == n})[:3]) for n in RF}
 rows = []
 def rule(k, title, limit, hits, worst, note=''): rows.append((k, title, limit, hits, worst, note))
@@ -87,7 +89,7 @@ at = lambda p: '(%.1f, %.1f)' % p
 # 0 were all RF nets found
 RFREF = {p.GetParentFootprint().GetReference() for p in pads if p.GetNetname() in RF}
 bias = {p.GetNetname() for p in pads if p.GetParentFootprint().GetReference() in RFREF and re.match(r'L\d|FB', p.GetParentFootprint().GetReference())} - set(RF) - {a.gnd, ''}
-miss = sorted({p.GetNetname() for p in pads if p.GetParentFootprint().GetReference() in RFREF and p.GetNetname() in trk} - set(RF) - bias - {a.gnd, ''})
+miss = sorted({p.GetNetname() for p in pads if p.GetParentFootprint().GetReference() in RFREF and p.GetNetname() in trk} - set(RF) - DC - bias - {a.gnd, ''})
 hit = ['FAIL'] if a.expect and a.expect != len(RF) else ['WARN']*len(miss) if not a.expect else []
 rule('R0', 'All RF nets recognised', '%s RF nets' % (a.expect or 'give --expect:'), hit, '%d found%s' % (len(RF), '; tracks of another width at RF parts: '+', '.join(miss[:5]) if miss else ''))
 # 1 bends
@@ -126,20 +128,25 @@ def nearpad(x, y, d):
     return None
 cut = [z for z in b.Zones() if z.GetIsRuleArea() and z.GetDoNotAllowZoneFills() and z.IsOnLayer(REF)]
 gapbad, refbad, refcut = [], [], collections.Counter()
+ACC = [(*map(float, x.split(':', 1)[0].split(',')), x.split(':', 1)[1]) for x in a.accept]; okd = collections.defaultdict(set); okn = collections.Counter()
+def accepted(k, x, y):
+    for ax, ay, r, why in ACC:
+        if dist((x, y), (ax, ay)) <= r: okd[k].add(why); okn[k] += 1; return True
+    return False
 for n, w in WP.items():
     for s, (x, y), (ux, uy), wd in w:
         if not nearpad(x, y, .9) and abs(wd-W) < .03:
             for sd in (1, -1):
                 g = next((k*.02 for k in range(0, 101) if hasp(F, x-sd*uy*(W/2+k*.02), y+sd*ux*(W/2+k*.02))), 9)
-                if abs(g-G) > .06: gapbad.append((abs(g-G), '%s at %s, %s' % ('%.2f mm' % g if g < 9 else 'no ground within 2 mm', at((x, y)), name[n])))
+                if abs(g-G) > .06 and not accepted('R5', x, y): gapbad.append((abs(g-G), '%s at %s, %s' % ('%.2f mm' % g if g < 9 else 'no ground within 2 mm', at((x, y)), name[n])))
         for k in (-W/2-G, 0, W/2+G):
             X, Y = x-uy*k, y+ux*k
             if not hasp(R0, X, Y):
                 c = next((z.GetZoneName() for z in cut if z.Outline().Contains(pn.VECTOR2I_MM(X, Y), -1, pn.FromMM(.3))), None)
                 if c is not None: refcut[c or 'unnamed'] += 1
-                elif not any(dist((X, Y), v) < .55 for v in gv): refbad.append((0, '%s, %s' % (at((X, Y)), name[n])))
-rule('R5', 'Ground gap beside the line', '%.2f +- 0.06 mm, away from pads' % G, ['FAIL']*len(gapbad), max(gapbad)[1] if gapbad else 'ok', 'count = points every 0.1 mm')
-rule('R6', 'Unbroken ground on the next layer', 'no gap under the line or its ground slots', ['FAIL']*len(refbad), refbad[0][1] if refbad else 'ok' + (', cut on purpose: ' + ', '.join(sorted(refcut)) if refcut else ''))
+                elif not any(dist((X, Y), v) < .55 for v in gv) and not accepted('R6', X, Y): refbad.append((0, '%s, %s' % (at((X, Y)), name[n])))
+rule('R5', 'Ground gap beside the line', '%.2f +- 0.06 mm, away from pads' % G, ['FAIL']*len(gapbad)+['WARN']*okn['R5'], (max(gapbad)[1] if gapbad else 'ok')+''.join('; accepted: '+w for w in sorted(okd['R5'])), 'count = points every 0.1 mm')
+rule('R6', 'Unbroken ground on the next layer', 'no gap under the line or its ground slots', ['FAIL']*len(refbad)+['WARN']*okn['R6'], (refbad[0][1] if refbad else 'ok' + (', cut on purpose: ' + ', '.join(sorted(refcut)) if refcut else ''))+''.join('; accepted: '+w for w in sorted(okd['R6'])))
 # 6 ground via rows
 pitch, wide = [], []
 for n, w in WP.items():

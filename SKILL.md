@@ -5,7 +5,8 @@ description: End-to-end flow for the owner's electronics projects (RF up to 10 G
 
 # Board to box (AaltoPCBskill)
 
-Takes a board from "what should it do" to a reviewed, built, boxed board, with the circuit kept as code and every
+A distillation of the owner's electronic design knowledge from 20 years of hobby electronics, extended by every project
+done with it. Takes a board from "what should it do" to a reviewed, built, boxed board, with the circuit kept as code and every
 number traceable to a datasheet, a calculation, a simulation or a measurement. It is built from two real projects:
 RFswitch_Supply (2-layer, milled then fabbed with a stencil) and CD-PWR (6-layer linear coil driver, revisions G0–G6,
 five review rounds). Their full handouts are the long-form reference:
@@ -102,6 +103,12 @@ Rules that make the tiers work:
 
 ## Hard rules
 
+- **Found a trap? Write it into this skill in the same session**, without being asked (owner's standing rule, 15 Dec 2026). A trap
+  is anything that cost a round, hid a fault, or gave a wrong "pass": tool behaviour, a misread datasheet, a layout or assembly
+  mistake, a check that cannot see something. Symptom, cause, and how to avoid it, in two or three lines, where the next reader
+  will look: KiCad and routing in `references/kicad-flow.md`, RF in `rf-layout.md`, analog in `analog-layout.md`, everything else
+  in `lessons.md`. If a script can catch it, add the check and test it with a planted fault. Say in the closing message what was
+  added. Nothing private goes in: this repo is public.
 - Circuit lives in `design.py` (or the project's generator). Regenerate, never hand-edit generated files; carry any GUI
   change back into the code.
 - No fabrication outputs before both review stages and the owner's own checks. No uploads, orders, cloud saves

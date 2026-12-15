@@ -18,7 +18,10 @@
 ## pcbnew pitfalls
 
 - Keep Python references to removed board items alive (`_ALIVE.append(items)`), or later SWIG lookups break.
-- `via.GetWidth(pcbnew.F_Cu)` needs a layer in KiCad 10.
+- `via.GetWidth()` without a layer opens an invisible assert dialog: the script **hangs** with no output. Use
+  `via.GetWidth(pcbnew.F_Cu)`. `PCB_VIA` is a subclass of `PCB_TRACK`, so `isinstance(x, PCB_TRACK)` lets vias into a loop over
+  tracks; a loop that worked hangs once the board gets signal vias. Filter on `GetClass()` (YIG ring, 15 Dec 2026).
+- A build that normally takes a minute and prints nothing for three is hung, not slow: stop it and look for the line above.
 - One board per process: run each routing stage as its own process.
 - New footprints need their library id set, or DRC reports library issues.
 - Zone fill on a freshly built `BOARD()` can segfault: save, `LoadBoard()`, `BuildConnectivity()`, then fill.
@@ -55,7 +58,11 @@
 
 ## Routing (Phase 7)
 
-- Simple boards: route by explicit coordinates in `routes.py` (deterministic, reviewable).
+- Simple boards: route by explicit coordinates in `routes.py` (deterministic, reviewable). About 50 connections took
+  a handful of rebuilds. Print all pad positions first, draw the lines before the ground vias are placed, and let the via
+  script keep clear of them.
+- Lines through a row of ground vias (shield wall, RF line): narrow them to 0.3 mm there and cross midway between two vias, then
+  the row keeps its pitch.
 - Dense boards: heavy-current copper by rule first (`powerbus()`: 3 mm buses, 2 mm stubs, vias per device; Kelvin
   `sense_lines()` as nested lanes, no vias), lock it, then Freerouting in stages (heavy connections, plane stitching
   vias for SMD pads on planes, then the rest), then post-route fixes (dangling ends, pours, thermal spokes, 3D models).

@@ -1,7 +1,8 @@
 # AaltoPCBskill (Claude Code skill `aalto-pcb-skill`)
 
-A Claude Code skill that takes a lab electronics board from "what should it do" to a reviewed, built, boxed and
-commissioned board.
+This skill is a distillation of my electronic design knowledge, gained over 20 years of hobby electronics. It lets Claude
+Code take a lab electronics board from "what should it do" to a reviewed, built, boxed and commissioned board. Every trap
+found in a project is written back into it.
 
 It covers the questions at the start, the choice between milling and a fab and between hand and machine assembly, the
 circuit as code in KiCad, independent schematic and PCB reviews, routing, release files, the enclosure (3D print or CNC)

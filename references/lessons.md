@@ -36,4 +36,8 @@ with the hysteresis network. Generate figures from code where possible; grep for
 - A milled-rules layout fabs unchanged; switching late to a fab was free on RFswitch.
 - Stock changes daily: two capacitors were backordered on RFswitch order day; Mouser was dropping ADI parts and the eval
   board. Buy spares of anything being discontinued.
+- A picture replaced under the same file name on GitHub can show the old version in a reader's browser after a click. New
+  picture, new file name.
+- A fresh agent that reads a handout cold finds the guesses its author cannot see: two limits for one pin, a rest time below its own
+  rule.
 - A KiCad window left open saved an old board over the new one. Close KiCad before scripts write.

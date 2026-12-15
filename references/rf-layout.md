@@ -85,10 +85,18 @@ Fill the zones first. It knows grounded coplanar lines on one outer layer; for m
 fault). Tested on 15 December 2026 with four planted faults (vias removed, wrong width, hole in the reference ground, stub) and on
 a layout with square corners, all reported. The result is geometry, not a simulation.
 
-## Lesson
+## Traps
 
-DRC, schematic parity and the matching calculation do not look at bends: a line that folds back on itself with a square
-corner passes all three. Run the checker, then look at the zoomed picture.
+- **Checks that cannot see bends.** DRC, schematic parity and the matching calculation do not look at corners: a line that folds
+  back on itself with a square corner passes all three. Run the checker, then look at the zoomed picture.
+- **Supply tracks as wide as the RF line** are taken for RF lines by the checker and give dozens of false FAILs. Name them with
+  `--dc`; `--expect` still catches an RF net named there by mistake.
+- **A control pin between the two RF outputs of a switch** (M3SWA-2-50DRA+, pin 2): its track cuts the ground strip between the lines
+  off from the ground pin, and the strip disappears or floats. Put the control via right at the pin and ground vias into the rest of
+  the strip. The remaining 1 mm goes into the report with `--accept 'x,y,r:reason'`.
+- **RF lines drawn first, supplies later:** the ground-via rows are already closed then. Place all lines, then generate the vias.
+- **Supply into a shield compartment:** bury it on a layer between two grounds, one branch per amplifier, and cross below the RF line
+  only under unbroken ground.
 
 ## Sources
 
