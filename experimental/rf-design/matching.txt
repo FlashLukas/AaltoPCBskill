@@ -1,16 +1,16 @@
 50 ohm line 0.5 mm wide, 0.35 mm gap on 0.254 mm RO4350B: 49.8 ohm, eps_eff 2.78
 
 Ring, RF IN to RF OUT, attenuator at 8 dB, amplifiers small signal, pump off
-  3.095 GHz: gain +41.61 dB (parts and lines added up +41.00, mismatch +0.61); return loss in 19.5 dB, out 24.8 dB
-  3.125 GHz: gain +41.56 dB (parts and lines added up +40.93, mismatch +0.63); return loss in 19.5 dB, out 25.8 dB
-  3.155 GHz: gain +41.53 dB (parts and lines added up +40.89, mismatch +0.64); return loss in 19.4 dB, out 26.3 dB
-  slope over the 60 MHz band: 0.08 dB; loop gain with a 39 dB line: +2.56 dB at 8 dB, +10.6 dB with the attenuator at 0 dB
-  drawn line length 79 mm, line loss 0.85 dB
-  if the phases between parts fell differently (400 random line lengths): mismatch -0.84 to +0.71 dB
+  3.095 GHz: gain +41.62 dB (parts and lines added up +41.01, mismatch +0.61); return loss in 19.4 dB, out 24.8 dB
+  3.125 GHz: gain +41.57 dB (parts and lines added up +40.94, mismatch +0.63); return loss in 19.5 dB, out 25.9 dB
+  3.155 GHz: gain +41.54 dB (parts and lines added up +40.90, mismatch +0.64); return loss in 19.4 dB, out 26.5 dB
+  slope over the 60 MHz band: 0.08 dB; loop gain with a 39 dB line: +2.57 dB at 8 dB, +10.7 dB with the attenuator at 0 dB
+  drawn line length 78 mm, line loss 0.84 dB
+  if the phases between parts fell differently (400 random line lengths): mismatch -0.86 to +0.71 dB
 
 Return loss of the parts at 3.125 GHz, input / output (dB): BDCA 26/26, SW 22/18, AMP 15/19, DSA8 22/23, YAT0 28/28, YAT2 26/27, EP2C 23/16, LPF 36/29
 
-Pump path at 6.25 GHz, FL1 to U7, small signal: +2.47 dB (added up +2.53, mismatch -0.07)
+Pump path at 6.25 GHz, FL1 to U7, small signal: +2.44 dB (added up +2.62, mismatch -0.17)
   launch over the full ground plane, 3.125 GHz: return loss 8.2 dB
   launch over the full ground plane, 6.25 GHz: return loss 4.8 dB
   launch with L2 and L3 cut away, 3.125 GHz: return loss 33.0 dB

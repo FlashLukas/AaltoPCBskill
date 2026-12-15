@@ -49,10 +49,13 @@ A6 Scenarios (below) with corner sets and case counts.
 
 ## RF additions
 
+- [ ] `scripts/rf_layout_check.py` run with `--expect`, no FAIL, each WARN reasoned; rules and limits in
+      `references/rf-layout.md`. Then every corner and launch looked at in a zoomed picture.
 - [ ] Line impedance from the actual stack-up (substrate, thickness, copper, finish, mask over line or not); width and
       gap within the chosen process tolerance (milling: measured V-bit gap).
 - [ ] Connector footprint from the connector datasheet (launch, ground pads, back-drill / keep-out), not a generic one.
-- [ ] Ground continuity under every line; via fence pitch ≤ λ/20 at the top frequency in the substrate; no stubs.
+- [ ] Ground continuity under every line; via rows on both sides, pitch ≤ λ/20 at the top
+      frequency in the substrate; stubs ≤ λ/20; ≥ 2 ground vias per grounded RF or bias part.
 - [ ] Bias tees, DC blocks, decoupling self-resonance in band.
 - [ ] Coupling between lines and to digital/control nets; shield/cavity resonances.
 - [ ] Non-magnetic parts and finish where the board sits in a magnet; cryo ratings.

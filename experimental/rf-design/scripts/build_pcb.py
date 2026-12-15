@@ -33,7 +33,28 @@ def padxy(r, n):
 def track(p, q, w, n, layer=pn.F_Cu):
     if math.dist(p, q) < 1e-4: return
     t = pn.PCB_TRACK(b); t.SetStart(V(*p)); t.SetEnd(V(*q)); t.SetWidth(mm(w)); t.SetLayer(layer); t.SetNet(net[n]); b.Add(t); KEEP.append(t)
-LENGTH, SEG = {}, []
+LENGTH, SEG, BENDS = {}, [], []
+def route(s, n):
+    """Polyline with every corner as a true arc; returns its length."""
+    s = [p for i, p in enumerate(s) if i == 0 or math.dist(p, s[i-1]) > 1e-3]
+    L, cur = 0, s[0]
+    cut = []                                      # arc tangent length at each corner, limited by the neighbouring segments
+    for i in range(1, len(s)-1):
+        a, p, c = s[i-1], s[i], s[i+1]; u = ((p[0]-a[0])/math.dist(a, p), (p[1]-a[1])/math.dist(a, p)); w = ((c[0]-p[0])/math.dist(p, c), (c[1]-p[1])/math.dist(p, c))
+        t = math.atan2(u[0]*w[1]-u[1]*w[0], u[0]*w[0]+u[1]*w[1])
+        room = min(math.dist(a, p)*(1 if i == 1 else .5), math.dist(p, c)*(1 if i == len(s)-2 else .5))*.999
+        cut.append((u, w, t, min(RBEND*abs(math.tan(t/2)), room)))
+    for (u, w, t, k), p in zip(cut, s[1:-1]):
+        if abs(t) < 1e-3: continue
+        R = k/abs(math.tan(t/2)); BENDS.append((round(math.degrees(abs(t))), round(R, 2), n))
+        p0, p1 = (p[0]-u[0]*k, p[1]-u[1]*k), (p[0]+w[0]*k, p[1]+w[1]*k); sg = math.copysign(1, t)
+        cx, cy = p0[0]-u[1]*R*sg, p0[1]+u[0]*R*sg
+        at = lambda f: (cx+(p0[0]-cx)*math.cos(t*f)-(p0[1]-cy)*math.sin(t*f), cy+(p0[0]-cx)*math.sin(t*f)+(p0[1]-cy)*math.cos(t*f))
+        if math.dist(cur, p0) < .01: p0 = cur
+        track(cur, p0, LW, n); SEG.append((cur, p0, n)); L += math.dist(cur, p0)
+        A = pn.PCB_ARC(b); A.SetStart(V(*p0)); A.SetMid(V(*at(.5))); A.SetEnd(V(*p1)); A.SetWidth(mm(LW)); A.SetLayer(pn.F_Cu); A.SetNet(net[n]); b.Add(A); KEEP.append(A)
+        q = [at(i/6) for i in range(7)]; SEG.extend((x, y, n) for x, y in zip(q, q[1:])); L += R*abs(t); cur = p1
+    track(cur, s[-1], LW, n); SEG.append((cur, s[-1], n)); return L + math.dist(cur, s[-1])
 for n, pts in RF:
     q = []
     for p in pts: q.append(padxy(p[1], p[2])[:2] if p[0] == "pad" else p)
@@ -43,10 +64,13 @@ for n, pts in RF:
         o = s[-1]; dx, dy = p[0]-o[0], p[1]-o[1]
         if abs(dx) > 1e-3 and abs(dy) > 1e-3 and abs(abs(dx)-abs(dy)) > 1e-3:
             m, g = min(abs(dx), abs(dy)), math.copysign
-            if abs(dx) > abs(dy): k = (abs(dx)-m)/2; s += [(o[0]+g(k,dx), o[1]), (o[0]+g(k+m,dx), p[1])]
+            R, L = 1.55, abs(dx); th = math.acos(max(-1, 1-abs(dy)/(2*R))); Ls = 2*R*math.sin(th)
+            if L > abs(dy) and Ls+.05 < L:        # S curve of two arcs, away from a fine-pitch pad
+                e0, e1 = (w[0] == "pad" and w[1] in NECK for w in (pts[0], pts[-1])); x0 = L-Ls-.03 if e0 and not e1 else .03 if e1 and not e0 else (L-Ls)/2; t = R*math.tan(th/2)
+                s += [(o[0]+g(x0+t, dx), o[1]), (o[0]+g(x0+Ls-t, dx), p[1])]
+            elif abs(dx) > abs(dy): k = (abs(dx)-m)/2; s += [(o[0]+g(k,dx), o[1]), (o[0]+g(k+m,dx), p[1])]
             else: k = (abs(dy)-m)/2; s += [(o[0], o[1]+g(k,dy)), (p[0], o[1]+g(k+m,dy))]
         s.append(p)
-    LENGTH[n] = sum(math.dist(u, v) for u, v in zip(s, s[1:]))
     def neck(pt, nxt):                           # fine-pitch pads: line narrows to the pad width for 0.75 mm
         if pt[0] != "pad" or pt[1] not in NECK: return None
         x, y, c = padxy(pt[1], pt[2]); w = min(pn.ToMM(c.GetSize().x), pn.ToMM(c.GetSize().y)); d = math.dist((x, y), nxt); L = min(0.8, d*.6)
@@ -54,11 +78,12 @@ for n, pts in RF:
     k0, k1 = neck(pts[0], s[1]), neck(pts[-1], s[-2])
     if k0: track(s[0], k0[0], k0[1], n); s[0] = k0[0]
     if k1: track(k1[0], s[-1], k1[1], n); s[-1] = k1[0]
-    for u, v in zip(s, s[1:]): track(u, v, LW, n); SEG.append((u, v, n))
+    LENGTH[n] = route(s, n) + sum(math.dist(*k) for k in ((q[0], s[0]), (s[-1], q[-1])))
 for n, ch, c1, c2, c3, fb in RAILS:              # choke, 10 pF, 10 nF, 4.7 uF, bead on one short rail
     q = {r: next((pn.ToMM(p.GetPosition().x), pn.ToMM(p.GetPosition().y)) for p in fps[r].Pads() if p.GetNetCode() == net[n].GetNetCode()) for r in (ch, c1, c2, c3, fb)}
     x = q[ch][0]; track(q[ch], (x, q[c3][1]), .4, n)
     for r in (c1, c2, c3, fb): track((x, q[r][1]), q[r], .4, n)
+for n, l, y in STUBS: q = padxy(l, "1"); track((q[0], y), q[:2], .3, n)
 # outline, holes
 r = pn.PCB_SHAPE(b, pn.SHAPE_T_RECT); r.SetStart(V(0, 0)); r.SetEnd(V(W, H)); r.SetLayer(pn.Edge_Cuts); r.SetWidth(mm(.1)); b.Add(r); KEEP.append(r)
 for i, (x, y) in enumerate(HOLES):
@@ -79,26 +104,48 @@ def segd(p, u, v):
     L2 = (v[0]-u[0])**2+(v[1]-u[1])**2; t = max(0, min(1, ((p[0]-u[0])*(v[0]-u[0])+(p[1]-u[1])*(v[1]-u[1]))/L2)) if L2 else 0
     return math.dist(p, (u[0]+t*(v[0]-u[0]), u[1]+t*(v[1]-u[1])))
 VIAS = []
-def via(x, y):
+def via(x, y, apart=0.95):
     if not (1.0 < x < W-1.0 and 1.0 < y < H-1.0): return
-    if any(math.dist((x, y), v) < 0.95 for v in VIAS): return
+    if any(math.dist((x, y), v) < apart for v in VIAS): return
     for a0, b0, a1, b1, n in obst:
         m = .25 + (.22 if n != "GND" else .12)
         if a0-m < x < a1+m and b0-m < y < b1+m: return
     if any(segd((x, y), u, v) < LW/2+GAP+.25 for u, v, _ in SEG): return
     if any(math.dist((x, y), h) < 3.6 for h in HOLES): return
-    v = pn.PCB_VIA(b); v.SetPosition(V(x, y)); v.SetDrill(mm(.25)); v.SetWidth(mm(.5)); v.SetNet(net["GND"]); b.Add(v); KEEP.append(v); VIAS.append((x, y))
+    v = pn.PCB_VIA(b); v.SetPosition(V(x, y)); v.SetDrill(mm(.25)); v.SetWidth(mm(.5)); v.SetNet(net["GND"]); b.Add(v); KEEP.append(v); VIAS.append((x, y)); return True
+for f in b.GetFootprints():                       # two ground vias at every grounded two-pin part
+    ps = [p for p in f.Pads() if p.GetNetname()]
+    if len(ps) != 2 or f.GetReference()[0] not in "CLR": continue
+    for p in ps:
+        if p.GetNetname() != "GND": continue
+        bb = p.GetBoundingBox(); x0, x1, y0, y1 = (pn.ToMM(v) for v in (bb.GetLeft(), bb.GetRight(), bb.GetTop(), bb.GetBottom())); m = .39; got = 0
+        o = next(q for q in ps if q is not p).GetPosition(); ox, oy = pn.ToMM(o.x), pn.ToMM(o.y); cx, cy = (x0+x1)/2, (y0+y1)/2
+        c = [(x, y) for x in (x0-m, x0+.1, cx, x1-.1, x1+m) for y in (y0-m, y0+.1, cy, y1-.1, y1+m) if not (x0 < x < x1 and y0 < y < y1)]
+        for q in sorted(c, key=lambda q: -math.dist(q, (ox, oy))):
+            if got < 2 and via(*q, apart=.62): got += 1
+NETSEG = {}
 for u, v, n in SEG:
-    L = math.dist(u, v)
-    if L < .3: continue
-    k = max(1, int(L/1.3)); d = LW/2+GAP+.45; ux, uy = (v[0]-u[0])/L, (v[1]-u[1])/L
-    for i in range(k+1):
-        for s in (d, -d): via(u[0]+ux*L*i/k-uy*s, u[1]+uy*L*i/k+ux*s)
+    if math.dist(u, v) > 1e-4: NETSEG.setdefault(n, []).append((u, v))
+for n, l in NETSEG.items():                       # via rows on both sides, as close to the target pitch as the parts allow
+    e = [(l[0][0][0]-(l[0][1][0]-l[0][0][0])/math.dist(*l[0])*1.2, l[0][0][1]-(l[0][1][1]-l[0][0][1])/math.dist(*l[0])*1.2)], [(l[-1][1][0]+(l[-1][1][0]-l[-1][0][0])/math.dist(*l[-1])*1.2, l[-1][1][1]+(l[-1][1][1]-l[-1][0][1])/math.dist(*l[-1])*1.2)]
+    l = [(e[0][0], l[0][0])]+l+[(l[-1][1], e[1][0])]
+    for sd in (1, -1):
+        s0, last = 0, -9
+        for u, v in l:
+            L = math.dist(u, v); ux, uy = (v[0]-u[0])/L, (v[1]-u[1])/L
+            for i in range(int(L/.05)+1):
+                s = s0+i*.05
+                if s-last < 1.0: continue
+                for d in (LW/2+GAP+.3, LW/2+GAP+.5, LW/2+GAP+.8, LW/2+GAP+1.1, LW/2+GAP+1.5):
+                    q = (u[0]+ux*i*.05-uy*d*sd, u[1]+uy*i*.05+ux*d*sd)
+                    if any(math.dist(q, w) < .62 for w in VIAS) and min(math.dist(q, w) for w in VIAS) < .3: last = s; break
+                    if via(*q, apart=.62): last = s; break
+            s0 += L
 for r in ("J1","J2","J3","J4","J5","J6"):           # ground beside the launch pads
     x, y, _ = padxy(r, "1")
     for dx in (-1.4, -.4, .6, 1.6, 2.6): via(x+(dx if x < W/2 else -dx), y-1.55); via(x+(dx if x < W/2 else -dx), y+1.55)
 for x1, y1, x2, y2 in FENCES:
-    L = math.dist((x1, y1), (x2, y2)); k = int(L/1.5)
+    L = math.dist((x1, y1), (x2, y2)); k = max(1, round(L/1.2))
     for i in range(k+1): via(x1+(x2-x1)*i/k, y1+(y2-y1)*i/k)
 for i in range(int(W/5)):
     for j in range(int(H/5)): via(2.5+i*5, 2.5+j*5)
@@ -115,6 +162,8 @@ for lay, nm in ((pn.F_Cu, "GND"), (pn.In1_Cu, "GND"), (pn.In2_Cu, "GND"), (pn.B_
     o = z.Outline(); o.NewOutline()
     for x, y in ((.3, .3), (W-.3, .3), (W-.3, H-.3), (.3, H-.3)): o.Append(mm(x), mm(y))
     b.Add(z); KEEP.append(z)
+for x1, y1, x2, y2 in FENCES[4:-1]:                 # solder mask open along the shield walls, 1 mm wide
+    m = pn.PCB_SHAPE(b, pn.SHAPE_T_SEGMENT); m.SetStart(V(x1, y1)); m.SetEnd(V(x2, y2)); m.SetWidth(mm(1.0)); m.SetLayer(pn.F_Mask); b.Add(m); KEEP.append(m)
 def text(s, x, y, sz=1.0, l=pn.F_SilkS):
     t = pn.PCB_TEXT(b); t.SetText(s); t.SetPosition(V(x, y)); t.SetTextSize(V(sz, sz)); t.SetTextThickness(mm(sz*.15)); t.SetLayer(l); b.Add(t); KEEP.append(t)
 for s, r in (("RF IN","J1"),("COUPLING IN","J2"),("SPIN CLK","J4"),("RF OUT","J5"),("TAP OUT","J6"),("REF IN","J3")):
@@ -130,5 +179,6 @@ st = '''(stackup (layer "F.SilkS" (type "Top Silk Screen")) (layer "F.Paste" (ty
  (copper_finish "ENIG") (dielectric_constraints yes))'''
 if "(stackup" not in t: t = t.replace("(setup", "(setup\n" + st, 1)
 open(OUT, "w", encoding="utf8", newline="\n").write(t)
-import json; json.dump({"length": {k: round(v, 2) for k, v in LENGTH.items()}, "vias": len(VIAS)}, open(os.path.join(HERE, "rf_lengths.json"), "w"), indent=1)
+import json; json.dump({"length": {k: round(v, 2) for k, v in LENGTH.items()}, "vias": len(VIAS), "bends": sorted(BENDS, reverse=True)}, open(os.path.join(HERE, "rf_lengths.json"), "w"), indent=1)
+print("sharpest corners (deg, radius mm, net):", sorted(BENDS, key=lambda x: (x[1], -x[0]))[:5], "largest turn:", max(BENDS))
 print(len(fps), "footprints,", len(VIAS), "ground vias, RF nets", len(RF))

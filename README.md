@@ -213,7 +213,7 @@ kept with the project. In the pictures, the values were typed in to show the col
 ## Experimental: RF board design
 
 How the same process carries over to a GHz board, from a published signal chain to a rough placement with 50 Ω lines.
-Not built and not measured. Full record with both placement rounds, matching and open points:
+Not built and not measured. Full record with all three placement rounds, the RF layout check, matching and open points:
 [`experimental/rf-design`](experimental/rf-design/README.md).
 
 | First placement round | Current |
@@ -227,12 +227,13 @@ Install: put this folder at `~/.claude/skills/aalto-pcb-skill/`. Entry point: `S
 | Path | Content |
 |---|---|
 | `SKILL.md` | Phases 0–12 with gates, subagent roster, hard rules |
-| `references/` | Intake, make-or-buy (machine profile), circuit as code, KiCad flow, analog layout, review, enclosure, manufacturing, hand assembly (guide page, jig), commissioning manual, publishing the pages as claude.ai artifacts (a handout another session can follow), agents (roster, ledger, tuning log), lessons |
+| `references/` | Intake, make-or-buy (machine profile), circuit as code, KiCad flow, analog layout, RF layout, review, enclosure, manufacturing, hand assembly (guide page, jig), commissioning manual, publishing the pages as claude.ai artifacts (a handout another session can follow), agents (roster, ledger, tuning log), lessons |
 | `checklists.md` | Schematic, fault logic, RF, PCB (B1–B10), scenarios, release |
 | `templates/` | Project `CLAUDE.md`, brief, limits, decisions, findings, agent ledger |
 | `scripts/run_watched.py` | Watchdog for long jobs (Freerouting, DRC, sims): status file, timeouts, tree kill, locks |
 | `scripts/release_gate.py` | DRC with parity on a copy, net classes vs build script, stale outputs, BOM MPNs, Gerber completeness |
 | `scripts/amp_layout_check.py` | Decoupling gaps per supply pin, sensitive-net length / vias / spread |
+| `scripts/rf_layout_check.py` | RF boards: bends, stubs, ground gap and reference plane, via rows, ground vias per part, shield resonance |
 | `scripts/via_in_pad.py` | Checklist B8: via drills touching SMD pads (FAIL), own-net rings near pads (Note) |
 | `scripts/token_audit.py` | Billed tokens and ~$ per subagent and per owner request from the session transcript, for the agent ledger |
 | `scripts/assembly/` | Hand assembly: board extract, part heights (kicad-cli STL), drafted step list, placement-guide page (artifact template), 3D-printed paste/placement jig with cam clamp (OpenSCAD); see `references/hand-assembly.md` |

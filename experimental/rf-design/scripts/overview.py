@@ -13,11 +13,11 @@ def tag(x1, x2, y, s, up=True, c=(.05, .25, .55)):      # bracket in board coord
     p.draw_line((X1, Y), (X2, Y), color=(1, 1, 1), width=3); p.draw_line((X1, Y), (X2, Y), color=c, width=1.6)
     r = pymupdf.Rect(cx-w/2-3, Y-(9.5 if up else -2), cx+w/2+3, Y-(2 if up else -9.5)); p.draw_rect(r, color=c, fill=(1, 1, 1), width=.7); p.insert_text((r.x0+3, r.y1-2), s, fontsize=5.2, fontname="hebo", color=c)
 txt(M, 8, "YIG Ising ring, RF board: rough placement, study A3", 11, True); txt(M, 14, "124 x 78 mm, top side. RF lines and amplifier supply stubs are drawn; supplies, gain switch lines and clock are not routed.", 5.6)
-tag(9, 18, 20.2, "coupler in"); tag(20, 30, 23.2, "switch"); tag(31, 41, 36, "amplifier 1", False); tag(42, 52.5, 38.4, "gain setting", False); tag(54.5, 65, 35, "amplifier 2", False); tag(67.5, 74.4, 22.8, "pump combiner"); tag(75, 89, 35, "phase-sensitive amp", False); tag(90.5, 98, 25.8, "low-pass"); tag(98.8, 108.5, 40.2, "coupler out", False)
+tag(8, 17, 20.2, "coupler in"); tag(20, 28.5, 23.6, "switch"); tag(31, 41, 36, "amplifier 1", False); tag(42, 52.5, 38.4, "gain setting", False); tag(54.5, 65, 35, "amplifier 2", False); tag(68.2, 74, 19, "pump combiner"); tag(75, 89, 40, "phase-sensitive amp", False); tag(91.5, 98, 30.8, "low-pass"); tag(98.8, 108.5, 27.4, "coupler out")
 c = (.55, .2, 0); tag(74.5, 86, 50.5, "pump filter", c=c); tag(88, 97, 63.6, "pump amplifier", False, c); tag(98.5, 108, 50.5, "pump filter", c=c); tag(108.6, 115.5, 60, "doubler", False, c)
 tag(7, 22, 63, "clock buffer", False, (.3, .3, .3)); tag(34, 56, 74.2, "supplies 5 V / 3.3 V", False, (.3, .3, .3))
 y = TOP+Hh+5
 for s in ("RF line: 0.50 mm wide, 0.35 mm to ground, on 0.254 mm RO4350B = 50 ohm (calculated). Inner ground cut away under the six SMA centre pads.",
-          "Blue: 3.125 GHz ring, left to right. Brown: 6.25 GHz pump, right to left, then up into the combiner. Small dots: ground vias.",
+          "Blue: 3.125 GHz ring. Brown: 6.25 GHz pump, then up into the combiner. Small dots: ground vias. Wide pale lines: landing strips for shield walls.",
           "Checks: 0 rule errors, board matches schematic, 53 supply and control connections still open. Not built, not measured."): txt(M, y, s, 5.6); y += 4
 d.save(os.path.join(R, "YIG_Ising_RingRF_placement.pdf")); p.get_pixmap(dpi=230).save(os.path.join(R, "YIG_Ising_RingRF_placement.png")); src.close()
